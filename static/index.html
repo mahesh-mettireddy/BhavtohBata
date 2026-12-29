@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BhavTohBata — Live Indian Voice Haggling Arena</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23FFFFFF' font-family='monospace' font-size='18' font-weight='700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#FAFAFA',
+            paper: '#FFFEFA',
+            ink: '#0F172A',
+            muted: '#475569',
+            line: '#E2E8F0',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --canvas: #FAFAFA;
+      --paper: #FFFEFA;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+    }
+
+    html, body {
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    @keyframes livePing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    .live-pulse { animation: livePing 1.8s ease-in-out infinite; }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .rec-blink { animation: recPulse 0.9s ease-in-out infinite; }
+
+    @keyframes slideBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .progress-runner {
+      width: 36%;
+      animation: slideBar 1.15s ease-in-out infinite;
+    }
+
+    @keyframes pricePop {
+      0% { background-color: #ECFDF5; }
+      100% { background-color: transparent; }
+    }
+    .price-drop-flash { animation: pricePop 0.75s ease-out; }
+
+    @keyframes priceShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      55% { transform: translateX(4px); }
+      80% { transform: translateX(-2px); }
+    }
+    .price-firm-shake { animation: priceShake 0.32s ease-out; }
+
+    @keyframes msgEnter {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter { animation: msgEnter 0.2s ease-out; }
+
+    /* Thermal-paper bazaar receipt serrated edges */
+    .thermal-paper {
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 20px 50px -12px rgb(15 23 42 / 0.22);
+    }
+    .receipt-edge-top,
+    .receipt-edge-bottom {
+      height: 10px;
+      width: 100%;
+      background-size: 16px 10px;
+      background-repeat: repeat-x;
+    }
+    .receipt-edge-top {
+      background-image:
+        linear-gradient(135deg, transparent 50%, var(--paper) 50%),
+        linear-gradient(225deg, transparent 50%, var(--paper) 50%);
+      background-position: top left;
+    }
+    .receipt-edge-bottom {
+      background-image:
+        linear-gradient(315deg, transparent 50%, var(--paper) 50%),
+        linear-gradient(45deg, transparent 50%, var(--paper) 50%);
+      background-position: bottom left;
+    }
+
+    .clean-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .clean-scroll::-webkit-scrollbar-track { background: transparent; }
+    .clean-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .wave-bar {
+      width: 3px;
+      border-radius: 999px;
+      transition: height 55ms linear;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-ink">
+  <!-- Compact Sticky Top Header (fits cleanly on 375px mobile & desktop) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-line">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col gap-2">
+      <!-- Row 1: Wordmark + Status Pill -->
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-ink text-white flex items-center justify-center font-mono text-sm font-bold shrink-0" aria-hidden="true">₹</div>
+          <span class="font-bold tracking-tight text-lg leading-none text-ink whitespace-nowrap">BhavTohBata</span>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-xs font-semibold text-muted whitespace-nowrap">100% Sarvam AI</span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="audio-state-btn"
+            type="button"
+            aria-label="Unlock voice auto-play"
+            class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-line bg-white hover:border-slate-400 text-xs font-semibold text-muted transition-colors"
+          >
+            <span id="audio-state-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="audio-state-text">Tap to unlock voice</span>
+          </button>
+
+          <div
+            id="live-status-pill"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border border-line bg-white text-xs font-semibold text-ink shadow-sm"
+          >
+            <span id="live-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 live-pulse shrink-0"></span>
+            <span id="live-status-label" class="hidden sm:inline whitespace-nowrap">Checking APIs…</span>
+            <span class="hidden sm:inline-block h-3 w-px bg-line"></span>
+            <span id="budget-counter" class="tabular text-xs text-muted whitespace-nowrap">—/—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Single scrollable row on mobile/tablet, 4-column segmented grid on lg+ -->
+      <nav
+        id="boss-tabs"
+        class="flex overflow-x-auto no-scrollbar gap-1.5 p-1 rounded-xl bg-slate-100 border border-line lg:grid lg:grid-cols-4"
+        aria-label="Choose a haggling boss"
+      ></nav>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Arena Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3">
+    <!-- Missing Key Banner -->
+    <div
+      id="key-banner"
+      class="hidden mb-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 flex items-start gap-2.5"
+      role="status"
+    >
+      <span class="mt-1.5 w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>
+      <div class="space-y-0.5">
+        <p class="text-sm font-semibold text-amber-900">
+          Add SARVAM_API_KEY to .env and restart to play live.
+        </p>
+        <p class="text-xs text-amber-800">
+          Boss previews only — zero simulated replies, audio, or latencies are generated.
+        </p>
+      </div>
+    </div>
+
+    <!-- Error Alert Banner -->
+    <div
+      id="error-banner"
+      class="hidden mb-3 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 flex items-center justify-between gap-3"
+      role="alert"
+    >
+      <p id="error-banner-text" class="text-xs font-semibold text-rose-800 min-w-0"></p>
+      <button
+        id="error-dismiss-btn"
+        type="button"
+        aria-label="Dismiss error message"
+        class="min-h-[36px] px-3 py-1 rounded-md border border-rose-300 bg-white hover:bg-rose-100 text-xs font-semibold text-rose-800 shrink-0"
+      >
+        Dismiss
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- LEFT MAIN STAGE (~65%) -->
+      <div class="lg:col-span-8 flex flex-col gap-3 min-w-0">
+        <!-- 1. Boss Scoreboard Card -->
+        <section class="bg-white border border-line rounded-2xl shadow-sm p-3.5 sm:p-4 flex flex-col gap-3" aria-label="Boss scoreboard">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div
+                id="arena-avatar-box"
+                class="w-11 h-11 rounded-xl border border-line bg-slate-50 flex items-center justify-center shrink-0"
+              ></div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h1 id="arena-boss-name" class="text-base sm:text-lg font-bold tracking-tight text-ink truncate">Loading arena…</h1>
+                  <span id="arena-lang-pill" class="px-2 py-0.5 rounded-full bg-slate-100 border border-line text-xs font-mono text-muted shrink-0"></span>
+                  <span id="arena-status-pill" class="px-2 py-0.5 rounded-full bg-slate-100 text-xs font-mono font-semibold uppercase text-muted shrink-0">preview</span>
+                </div>
+                <p id="arena-item" class="text-xs text-muted truncate mt-0.5"></p>
+              </div>
+            </div>
+
+            <!-- Single-row action pair (swaps Accept Deal -> View Receipt when round ends) -->
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                id="new-round-btn"
+                type="button"
+                class="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-line bg-white hover:border-slate-500 text-xs font-semibold text-ink transition-colors disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap"
+              >
+                New Round
+              </button>
+              <button
+                id="accept-deal-btn"
+                type="button"
+                class="min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-lg bg-ink hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition-colors disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap"
+              >
+                Accept Deal
+              </button>
+              <button
+                id="view-receipt-btn"
+                type="button"
+                class="hidden min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition-colors whitespace-nowrap"
+              >
+                View Receipt
+              </button>
+            </div>
+          </div>
+
+          <div class="h-px bg-line"></div>
+
+          <!-- Asking Price + Patience HP -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div id="price-tile" class="sm:col-span-7 rounded-xl px-2 py-1 -mx-2 -my-1 transition-colors">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="text-xs font-semibold uppercase tracking-wide text-muted">Asking Price</span>
+                <span id="metric-round-badge" class="px-2 py-0.5 rounded bg-slate-100 text-xs font-mono text-muted tabular">Round 0</span>
+              </div>
+              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <span id="metric-current-price" class="text-3xl sm:text-4xl leading-none font-bold tracking-tight tabular text-ink">—</span>
+                <span id="metric-prev-price" class="hidden text-base font-normal tabular text-slate-500 line-through"></span>
+                <span id="metric-savings-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold tabular"></span>
+              </div>
+              <p id="metric-turn-hint" class="text-xs text-muted mt-1 tabular"></p>
+            </div>
+
+            <div class="sm:col-span-5 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wide text-muted">Patience HP</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="metric-patience-delta" class="hidden px-1.5 py-0.5 rounded text-xs font-semibold tabular"></span>
+                  <span class="tabular text-sm font-bold text-ink">
+                    <span id="metric-patience">100</span>
+                    <span class="text-muted font-normal text-xs"> / 100</span>
+                  </span>
+                </div>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden border border-line">
+                <div
+                  id="metric-patience-bar"
+                  class="h-full rounded-full bg-emerald-600 transition-all duration-500 ease-out"
+                  style="width: 100%;"
+                ></div>
+              </div>
+              <div class="flex items-center justify-between text-xs text-muted">
+                <span id="patience-mood-text">Open to bargaining</span>
+                <span class="tabular">Floor hidden</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Per-Session Memory Strip (shown once Turn >= 1) -->
+          <div id="session-memory-strip" class="hidden pt-2 border-t border-line flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="font-semibold text-ink shrink-0">Boss remembers:</span>
+            <span id="memory-journey" class="px-2 py-0.5 rounded-full bg-slate-100 text-muted tabular"></span>
+            <span id="memory-offers" class="hidden px-2 py-0.5 rounded-full bg-slate-100 text-muted tabular"></span>
+            <span id="memory-repeat" class="hidden px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-semibold"></span>
+          </div>
+        </section>
+
+        <!-- 2. Chat Arena Card -->
+        <section class="bg-white border border-line rounded-2xl shadow-sm flex flex-col overflow-hidden" aria-label="Haggling conversation">
+          <div class="px-3.5 sm:px-4 py-2 border-b border-line bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-semibold text-ink whitespace-nowrap">Live Arena</span>
+              <span class="hidden sm:inline">·</span>
+              <span id="feed-turn-summary" class="hidden sm:inline tabular truncate">Voice-first negotiation</span>
+            </div>
+            <span id="feed-tts-active-label" class="font-mono text-muted truncate">Sarvam's latest TTS model</span>
+          </div>
+
+          <!-- Scrollable Feed -->
+          <div
+            id="feed-scroll"
+            class="clean-scroll px-3.5 sm:px-4 py-3 space-y-3 overflow-y-auto h-[40vh] min-h-[210px] max-h-[380px] bg-canvas"
+            aria-live="polite"
+          >
+            <div id="feed-container" class="space-y-3"></div>
+
+            <!-- Session Loading -->
+            <div id="session-loading" class="hidden rounded-xl border border-line bg-white px-4 py-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 live-pulse"></span>
+                <p class="text-sm font-semibold text-ink">Dialing boss &amp; synthesizing live greeting…</p>
+              </div>
+              <div class="mt-2.5 h-1 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-ink progress-runner"></div>
+              </div>
+            </div>
+
+            <!-- In-Flight Step Indicator -->
+            <div id="inflight-card" class="hidden rounded-xl border border-line bg-white px-4 py-3 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 live-pulse shrink-0"></span>
+                  <span id="inflight-stage-text" class="text-xs font-semibold text-ink truncate">Scoring tactic with Sarvam Prism…</span>
+                </div>
+                <span id="inflight-elapsed" class="tabular text-xs font-semibold text-muted shrink-0">0.0s</span>
+              </div>
+              <div id="inflight-steps" class="flex flex-wrap items-center gap-1.5 text-xs font-mono"></div>
+              <div class="mt-2 h-1 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-600 progress-runner"></div>
+              </div>
+            </div>
+
+            <div id="feed-end"></div>
+          </div>
+
+          <!-- 3. Input Dock (Zero horizontal overflow at 375px!) -->
+          <div class="border-t border-line bg-white px-3 sm:px-4 pt-2.5 pb-3 space-y-2">
+            <!-- Concise 2-3 Word Optional Starter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="quick-haggles-row" aria-label="Optional starter lines">
+              <span class="text-xs text-muted shrink-0">Starters:</span>
+            </div>
+
+            <!-- Recording Live Bar -->
+            <div
+              id="recording-bar"
+              class="hidden rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 flex items-center justify-between gap-2"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 rec-blink shrink-0"></span>
+                <span class="text-xs font-semibold text-rose-800 whitespace-nowrap">Live mic</span>
+                <div id="mic-waveform" class="flex items-center gap-1 h-5" aria-hidden="true"></div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="rec-timer" class="tabular text-xs font-bold text-rose-800">0:00 / 0:30</span>
+                <button
+                  id="rec-cancel-btn"
+                  type="button"
+                  aria-label="Cancel voice recording"
+                  class="min-h-[34px] px-2.5 py-1 rounded-md border border-rose-300 bg-white hover:bg-rose-100 text-xs font-semibold text-rose-800"
+                >
+                  Discard
+                </button>
+              </div>
+            </div>
+
+            <!-- Voice-First Input Row (min-w-0 prevents Send overflow on 375px!) -->
+            <form id="haggle-form" class="flex items-center gap-2 w-full min-w-0">
+              <button
+                id="mic-btn"
+                type="button"
+                aria-label="Toggle live voice recording"
+                class="h-11 px-3 sm:px-4 rounded-full bg-ink hover:bg-slate-800 text-white flex items-center gap-1.5 shrink-0 shadow-sm transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                title="Speak up to 30 seconds (transcribed live by Saaras v4)"
+              >
+                <span id="mic-live-dot" class="hidden w-2 h-2 rounded-full bg-white rec-blink shrink-0"></span>
+                <svg id="mic-icon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                  <path d="M5 10v2a7 7 0 0 0 14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="22"></line>
+                  <line x1="8" y1="22" x2="16" y2="22"></line>
+                </svg>
+                <span id="mic-btn-label" class="text-xs sm:text-sm font-semibold whitespace-nowrap">Speak</span>
+              </button>
+
+              <input
+                id="haggle-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Type your counter-offer…"
+                aria-label="Type your haggle message"
+                class="flex-1 min-w-0 w-full h-11 px-3.5 rounded-full border border-line bg-slate-50 focus:bg-white focus:border-slate-500 text-sm text-ink placeholder:text-slate-500 transition-colors disabled:opacity-50"
+              />
+
+              <button
+                id="send-btn"
+                type="submit"
+                class="h-11 px-3.5 sm:px-5 rounded-full border border-line bg-white hover:border-ink hover:bg-ink hover:text-white text-ink text-xs sm:text-sm font-semibold shrink-0 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+              >
+                Send
+              </button>
+            </form>
+
+            <p id="dock-hint" class="hidden text-xs font-semibold text-rose-700 px-1"></p>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT LIVE INSPECTOR (~35%, compact so full card incl. Export fits above 900px!) -->
+      <aside class="lg:col-span-4 flex flex-col gap-2.5 lg:sticky lg:top-28 min-w-0" aria-label="Live Sarvam AI Inspector">
+        <!-- 1. Sarvam 5-Product Pipeline Card -->
+        <section class="bg-white border border-line rounded-2xl shadow-sm p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-ink">5-Product Pipeline</h2>
+            <span id="pipeline-total-badge" class="px-2 py-0.5 rounded-full bg-slate-100 border border-line text-xs font-semibold tabular text-ink">— ms</span>
+          </div>
+          <div id="pipeline-rows" class="space-y-1.5"></div>
+        </section>
+
+        <!-- 2. Prism Tactic Brain Card -->
+        <section class="bg-white border border-line rounded-2xl shadow-sm p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-ink">Prism Tactic Brain</h2>
+            <span id="prism-turn-tag" class="text-xs font-mono text-muted tabular">Ready for Round 1</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 border border-line">
+            <span id="prism-tactic-pill" class="text-sm font-bold text-ink truncate">Next turn</span>
+            <span id="prism-confidence" class="px-2 py-0.5 rounded-full bg-white border border-line text-xs font-semibold tabular text-muted shrink-0">—</span>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-muted">Persuasion</span>
+              <span id="prism-persuasion-val" class="tabular font-bold text-ink">— / 5.0</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="prism-persuasion-bar" class="h-full rounded-full bg-emerald-600 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-muted">Offended Prob</span>
+              <span id="prism-offended-val" class="tabular font-bold text-ink">—</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="prism-offended-bar" class="h-full rounded-full bg-slate-400 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="pt-1.5 border-t border-line flex items-center justify-between gap-2 text-xs">
+            <span class="text-muted font-semibold">Prosody</span>
+            <div class="flex items-center gap-1.5">
+              <span id="prosody-pace-badge" class="px-2 py-0.5 rounded bg-slate-100 tabular font-semibold text-ink">pace 1.00×</span>
+              <span id="prosody-pitch-badge" class="px-2 py-0.5 rounded bg-slate-100 tabular font-semibold text-ink">pitch +0.00</span>
+            </div>
+          </div>
+          <p id="prosody-audio-meta" class="hidden text-xs font-mono text-muted truncate"></p>
+        </section>
+
+        <!-- 3. TTS A/B Voice Lab Card -->
+        <section id="ab-lab-card" class="bg-white border border-line rounded-2xl shadow-sm p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-sm font-bold text-ink">TTS A/B Voice Lab</h2>
+              <p id="ab-lab-turn-info" class="text-xs text-muted truncate">Latest vs Bulbul v4 Flash</p>
+            </div>
+            <button
+              id="ab-run-btn"
+              type="button"
+              class="min-h-[38px] px-3 py-1.5 rounded-lg bg-ink hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+              disabled
+            >
+              Run A/B
+            </button>
+          </div>
+
+          <div id="ab-lab-loading" class="hidden rounded-lg border border-line bg-slate-50 px-3 py-2 space-y-1.5">
+            <p class="text-xs font-semibold text-ink">Synthesizing both engines live…</p>
+            <div class="h-1 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full rounded-full bg-ink progress-runner"></div>
+            </div>
+          </div>
+
+          <div id="ab-lab-error" class="hidden text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2"></div>
+
+          <div id="ab-lab-results" class="hidden space-y-1.5">
+            <div id="ab-primary-slot"></div>
+            <div id="ab-compare-slot"></div>
+            <div class="flex items-center justify-between text-xs px-0.5">
+              <span class="text-muted">Delta (primary − v4 Flash)</span>
+              <span id="ab-diff-badge" class="tabular font-bold text-ink"></span>
+            </div>
+          </div>
+
+          <div class="pt-1.5 border-t border-line space-y-1.5">
+            <span class="text-xs font-semibold text-muted block">Toggle voice tags</span>
+            <div id="ab-tags-row" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <button
+            id="inspector-export-btn"
+            type="button"
+            class="w-full min-h-[40px] py-1.5 px-3 rounded-lg border border-line bg-slate-50 hover:border-ink hover:bg-white text-xs font-semibold text-ink transition-colors disabled:opacity-40 disabled:pointer-events-none"
+            disabled
+          >
+            Export Feedback Report
+          </button>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Thermal-Paper Deal Receipt Modal -->
+  <div
+    id="end-modal"
+    class="hidden fixed inset-0 z-50 overflow-y-auto clean-scroll bg-slate-950/50 backdrop-blur-sm p-3 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="end-modal-title"
+  >
+    <div id="end-modal-backdrop" class="min-h-full flex items-center justify-center py-2">
+      <div class="w-full max-w-lg">
+        <div class="receipt-edge-top"></div>
+        <div class="thermal-paper px-5 py-4 font-mono">
+          <div class="flex items-center justify-between mb-3">
+            <span id="end-modal-badge" class="px-2.5 py-0.5 rounded bg-ink text-white text-xs font-bold uppercase tracking-wider"></span>
+            <button
+              id="end-modal-close"
+              type="button"
+              aria-label="Close deal receipt modal"
+              class="min-h-[38px] px-3 py-1 rounded border border-slate-300 bg-white hover:border-ink text-xs font-sans font-semibold text-ink"
+            >
+              Close
+            </button>
+          </div>
+
+          <div class="text-center space-y-0.5 pb-3 border-b border-dashed border-slate-400">
+            <h2 id="end-modal-title" class="text-lg font-bold tracking-wider uppercase text-ink">BHAVTOHBATA BAZAAR</h2>
+            <p class="text-xs text-muted uppercase tracking-wide">Official Haggling Settlement Slip</p>
+            <p id="end-modal-boss" class="text-sm font-bold text-ink pt-1"></p>
+            <p id="end-modal-item" class="text-xs text-muted"></p>
+          </div>
+
+          <div class="py-3 border-b border-dashed border-slate-400 space-y-1 text-xs">
+            <div class="flex justify-between">
+              <span class="text-muted">ORIGINAL QUOTE</span>
+              <span id="end-start-price" class="tabular font-semibold text-ink">—</span>
+            </div>
+            <div class="flex justify-between text-base font-bold pt-0.5">
+              <span class="text-ink">FINAL PRICE</span>
+              <span id="end-final-price" class="tabular text-ink">—</span>
+            </div>
+            <div class="flex justify-between text-emerald-800 font-bold text-sm">
+              <span>TOTAL SAVED</span>
+              <span id="end-saved" class="tabular">—</span>
+            </div>
+            <div class="pt-2 mt-2 border-t border-dotted border-slate-300 flex justify-between">
+              <span class="text-muted">SECRET FLOOR</span>
+              <span id="end-floor-price" class="tabular font-semibold text-ink">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted">EXTRACTION</span>
+              <span id="end-extraction-pct" class="tabular font-semibold text-ink">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted">ROUNDS / PATIENCE</span>
+              <span id="end-rounds" class="tabular text-ink">—</span>
+            </div>
+          </div>
+
+          <div class="py-2.5 border-b border-dashed border-slate-400 space-y-1">
+            <div class="text-xs uppercase tracking-wide text-muted font-semibold">Boss Last Word</div>
+            <p id="end-boss-quote" class="text-sm leading-relaxed text-ink font-sans font-semibold"></p>
+            <p id="end-boss-quote-en" class="text-xs leading-snug text-muted font-sans italic"></p>
+          </div>
+
+          <div class="pt-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wide text-ink">11-Language Slip (EN + 10 Indic)</span>
+              <span id="receipt-telemetry" class="hidden px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-xs tabular text-muted"></span>
+            </div>
+
+            <div id="receipt-lang-pills" class="flex flex-wrap gap-1.5"></div>
+
+            <div class="border border-dashed border-slate-300 bg-white rounded p-2.5 min-h-[84px]">
+              <div id="receipt-loading" class="hidden text-xs text-muted py-3 text-center">
+                Translating via sarvam-translate:v1…
+              </div>
+              <pre id="receipt-text" class="text-xs leading-relaxed text-ink whitespace-pre-wrap break-words font-mono"></pre>
+            </div>
+          </div>
+
+          <div class="pt-3.5 mt-3 border-t border-dashed border-slate-400 flex flex-col sm:flex-row gap-2 font-sans">
+            <button
+              id="copy-feedback-btn"
+              type="button"
+              class="flex-1 min-h-[44px] py-2 px-3 rounded-lg border border-slate-300 bg-white hover:border-ink text-xs font-semibold text-ink transition-colors"
+            >
+              Copy TTS Feedback
+            </button>
+            <button
+              id="end-new-round-btn"
+              type="button"
+              class="flex-1 min-h-[44px] py-2 px-3 rounded-lg bg-ink hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
+            >
+              Play Another Round
+            </button>
+          </div>
+
+          <p class="text-center text-xs text-muted tracking-wide uppercase mt-3">
+            Thank you for bargaining with Sarvam AI
+          </p>
+        </div>
+        <div class="receipt-edge-bottom"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Feedback Markdown Preview Modal -->
+  <div
+    id="feedback-modal"
+    class="hidden fixed inset-0 z-50 overflow-y-auto clean-scroll bg-slate-950/50 backdrop-blur-sm p-3 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="feedback-modal-title"
+  >
+    <div id="feedback-modal-backdrop" class="min-h-full flex items-center justify-center py-2">
+      <div class="w-full max-w-2xl flex flex-col bg-white rounded-2xl border border-line shadow-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-line flex items-center justify-between gap-3 bg-slate-50">
+          <div>
+            <h2 id="feedback-modal-title" class="text-base font-bold text-ink">Structured TTS Feedback</h2>
+            <p id="feedback-modal-meta" class="text-xs text-muted tabular"></p>
+          </div>
+          <button
+            id="feedback-modal-close"
+            type="button"
+            aria-label="Close feedback preview modal"
+            class="min-h-[38px] px-3 py-1 rounded-lg border border-line bg-white hover:border-ink text-xs font-semibold text-ink"
+          >
+            Close
+          </button>
+        </div>
+        <div class="overflow-y-auto clean-scroll max-h-[60vh] p-4 bg-slate-50">
+          <pre id="feedback-modal-md" class="text-xs leading-relaxed font-mono text-ink whitespace-pre-wrap break-words"></pre>
+        </div>
+        <div class="px-4 py-3 border-t border-line flex items-center justify-end gap-2 bg-white">
+          <button
+            id="feedback-modal-copy"
+            type="button"
+            class="min-h-[44px] px-4 py-2 rounded-lg bg-ink hover:bg-slate-800 text-white text-xs font-semibold"
+          >
+            Copy Markdown
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const FEEDBACK_TAGS = [
+        'Natural prosody',
+        'Great code-mix',
+        'Number glitch',
+        'Pacing off',
+      ];
+      const MAX_RECORD_SECONDS = 30;
+      const INR_FMT = new Intl.NumberFormat('en-IN');
+
+      const BOSS_TAB_META = {
+        auto_anna: { shortName: 'Auto Anna', subtitle: 'Hyderabad · Ride' },
+        sarojini_aunty: { shortName: 'Sarojini Aunty', subtitle: 'Delhi · Denim' },
+        bengaluru_landlord: { shortName: 'Landlord Uncle', subtitle: 'Bengaluru · 2BHK' },
+        guntur_dalal: { shortName: 'Chilli Dalal', subtitle: 'Guntur · Mandi' },
+      };
+
+      const state = {
+        liveReady: false,
+        models: {
+          stt: 'saaras:v4',
+          prism: 'sarvam-prism',
+          chat: 'sarvam-105b-conversations',
+          tts_primary_label: "Sarvam's latest TTS model",
+          tts_compare_label: 'Bulbul v4 Flash',
+          subtitle: 'mayura:v1',
+          translate: 'sarvam-translate:v1',
+        },
+        callsUsed: null,
+        callsCap: null,
+        bosses: [],
+        receiptLanguages: [],
+        selectedBossId: null,
+        // Per-boss saved session snapshots so switching tabs never loses conversation memory!
+        bossSessions: {},
+        session: null,
+        entries: [],
+        latestTurn: null,
+        selectedAbTurnId: null,
+        abCache: {},
+        receiptEnglish: '',
+        activeReceiptLang: 'en-IN',
+        receiptCache: {},
+        receiptError: null,
+        receiptLoading: false,
+        startingSession: false,
+        inFlight: false,
+        inFlightTimer: null,
+        inFlightStartMs: 0,
+        lastDisplayedPrice: null,
+        prevAskingPrice: null,
+        // 2-step reset confirmation
+        resetConfirmTimer: null,
+        resetArmed: false,
+        // Modal focus return
+        lastFocusedEl: null,
+        activeModalId: null,
+        // Persistent Web Audio playback engine
+        audioCtx: null,
+        audioUnlocked: false,
+        activeSource: null,
+        activePlayKey: null,
+        playAnalyser: null,
+        playRafId: null,
+        waveBarRegistry: new Map(),
+        pendingUnlockTurn: null,
+        audioBufferCache: new Map(),
+        // Live Mic Recording
+        mediaRecorder: null,
+        mediaStream: null,
+        micAnalyser: null,
+        micSource: null,
+        micRafId: null,
+        recordChunks: [],
+        recordTimer: null,
+        recordStartMs: 0,
+        recordCancelled: false,
+        isRecording: false,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      // ---- Safe DOM helpers ----
+      function el(tag, attrs = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [key, val] of Object.entries(attrs)) {
+          if (val === undefined || val === null || val === false) continue;
+          if (key === 'className') {
+            node.className = val;
+          } else if (key === 'text') {
+            node.textContent = String(val);
+          } else if (key === 'style' && typeof val === 'object') {
+            Object.assign(node.style, val);
+          } else if (key.startsWith('on') && typeof val === 'function') {
+            node.addEventListener(key.slice(2).toLowerCase(), val);
+          } else if (key === 'disabled' || key === 'checked' || key === 'selected') {
+            node[key] = Boolean(val);
+          } else {
+            node.setAttribute(key, String(val));
+          }
+        }
+        const list = Array.isArray(children) ? children : [children];
+        for (const child of list) {
+          if (child === undefined || child === null || child === false) continue;
+          if (typeof child === 'string' || typeof child === 'number') {
+            node.appendChild(document.createTextNode(String(child)));
+          } else {
+            node.appendChild(child);
+          }
+        }
+        return node;
+      }
+
+      function svgEl(tag, attrs = {}, children = []) {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        const list = Array.isArray(children) ? children : [children];
+        for (const child of list) {
+          if (child) node.appendChild(child);
+        }
+        return node;
+      }
+
+      function buildBossAvatarSvg(bossId) {
+        if (bossId === 'auto_anna') {
+          return svgEl('svg', { viewBox: '0 0 28 28', width: '26', height: '26', fill: 'none', 'aria-hidden': 'true' }, [
+            svgEl('path', { d: 'M5 17V12C5 9.2 7.2 7 10 7H18.5C20.5 7 22.3 8.2 23 10.1L24 13V17H5Z', fill: '#FDE047', stroke: '#0F172A', 'stroke-width': '1.6', 'stroke-linejoin': 'round' }),
+            svgEl('path', { d: 'M5 12H23.5', stroke: '#0F172A', 'stroke-width': '1.6' }),
+            svgEl('path', { d: 'M7 14.5H22V17H7V14.5Z', fill: '#16A34A', opacity: '0.85' }),
+            svgEl('rect', { x: '9', y: '8.5', width: '6', height: '3.5', rx: '0.8', fill: '#FFFFFF', stroke: '#0F172A', 'stroke-width': '1.2' }),
+            svgEl('circle', { cx: '9.5', cy: '19.5', r: '2.5', fill: '#0F172A' }),
+            svgEl('circle', { cx: '19.5', cy: '19.5', r: '2.5', fill: '#0F172A' }),
+          ]);
+        }
+        if (bossId === 'sarojini_aunty') {
+          return svgEl('svg', { viewBox: '0 0 28 28', width: '26', height: '26', fill: 'none', 'aria-hidden': 'true' }, [
+            svgEl('path', { d: 'M9 6L5 10L8 12.5V22H20V12.5L23 10L19 6H16.5C16.5 7.5 15.4 8.5 14 8.5C12.6 8.5 11.5 7.5 11.5 6H9Z', fill: '#DBEAFE', stroke: '#0F172A', 'stroke-width': '1.6', 'stroke-linejoin': 'round' }),
+            svgEl('line', { x1: '14', y1: '8.5', x2: '14', y2: '22', stroke: '#0F172A', 'stroke-width': '1.4', 'stroke-dasharray': '2 2' }),
+            svgEl('path', { d: 'M17.5 13H21.5L23 15L21.5 17H17.5V13Z', fill: '#F43F5E', stroke: '#0F172A', 'stroke-width': '1.2', 'stroke-linejoin': 'round' }),
+          ]);
+        }
+        if (bossId === 'bengaluru_landlord') {
+          return svgEl('svg', { viewBox: '0 0 28 28', width: '26', height: '26', fill: 'none', 'aria-hidden': 'true' }, [
+            svgEl('path', { d: 'M4.5 13L14 5.5L23.5 13', stroke: '#0F172A', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+            svgEl('path', { d: 'M7 12V22H21V12', fill: '#E2E8F0', stroke: '#0F172A', 'stroke-width': '1.6', 'stroke-linejoin': 'round' }),
+            svgEl('rect', { x: '11.5', y: '15.5', width: '5', height: '6.5', rx: '0.6', fill: '#0F172A' }),
+            svgEl('circle', { cx: '21.5', cy: '8', r: '2.5', fill: '#F59E0B', stroke: '#0F172A', 'stroke-width': '1.2' }),
+          ]);
+        }
+        return svgEl('svg', { viewBox: '0 0 28 28', width: '26', height: '26', fill: 'none', 'aria-hidden': 'true' }, [
+          svgEl('path', { d: 'M18.5 7.5C20 5.5 22 5.2 22.8 5.5', stroke: '#15803D', 'stroke-width': '1.8', 'stroke-linecap': 'round' }),
+          svgEl('path', { d: 'M19 8.2C20.5 11.5 19.6 17.5 15.2 20.6C11.7 23.1 7.2 22.7 5.6 21.8C8.3 20.3 10.6 18.2 12 15C13.3 12 14.3 8.8 17.2 7.8C17.9 7.5 18.6 7.7 19 8.2Z', fill: '#E11D48', stroke: '#0F172A', 'stroke-width': '1.5', 'stroke-linejoin': 'round' }),
+          svgEl('path', { d: 'M16.2 10.5C15.5 12.2 14.6 14 13.8 15.3', stroke: '#FFE4E6', 'stroke-width': '1.3', 'stroke-linecap': 'round' }),
+        ]);
+      }
+
+      function buildPlayIconSvg(isPlaying) {
+        if (isPlaying) {
+          return svgEl('svg', { viewBox: '0 0 16 16', width: '12', height: '12', fill: 'currentColor', 'aria-hidden': 'true' }, [
+            svgEl('rect', { x: '3', y: '3', width: '10', height: '10', rx: '2' }),
+          ]);
+        }
+        return svgEl('svg', { viewBox: '0 0 16 16', width: '12', height: '12', fill: 'currentColor', 'aria-hidden': 'true' }, [
+          svgEl('path', { d: 'M4 2.8L13 8L4 13.2V2.8Z' }),
+        ]);
+      }
+
+      function fmtINR(amount) {
+        if (amount === null || amount === undefined || Number.isNaN(Number(amount))) return '—';
+        return `₹${INR_FMT.format(Math.round(Number(amount)))}`;
+      }
+
+      function fmtMs(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+        return `${Math.round(Number(val))} ms`;
+      }
+
+      function fmtAudioMeta(sampleRate, temperature, speaker) {
+        const parts = [];
+        if (typeof sampleRate === 'number' && !Number.isNaN(sampleRate) && sampleRate > 0) {
+          const khz = sampleRate / 1000;
+          parts.push(`${Number.isInteger(khz) ? khz : khz.toFixed(1)} kHz`);
+        }
+        if (typeof temperature === 'number' && !Number.isNaN(temperature)) {
+          parts.push(`temp ${temperature.toFixed(2)}`);
+        }
+        if (speaker && String(speaker).trim()) {
+          parts.push(String(speaker).trim());
+        }
+        return parts.join(' · ');
+      }
+
+      function fmtRecClock(sec) {
+        const s = Math.max(0, Math.min(MAX_RECORD_SECONDS, Math.floor(sec)));
+        return `0:${String(s).padStart(2, '0')}`;
+      }
+
+      function fmtTactic(tactic) {
+        if (!tactic) return '—';
+        return String(tactic).replace(/_/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+      }
+
+      function getActiveBoss() {
+        return state.bosses.find((b) => b.id === state.selectedBossId) || state.bosses[0] || null;
+      }
+
+      function showError(message) {
+        if (!message) {
+          $('error-banner').classList.add('hidden');
+          $('error-banner-text').textContent = '';
+          return;
+        }
+        $('error-banner-text').textContent = String(message);
+        $('error-banner').classList.remove('hidden');
+      }
+
+      function showDockHint(message) {
+        const node = $('dock-hint');
+        if (!message) {
+          node.classList.add('hidden');
+          node.textContent = '';
+          return;
+        }
+        node.textContent = String(message);
+        node.classList.remove('hidden');
+      }
+
+      function updateBudget(used, cap) {
+        if (typeof used === 'number') state.callsUsed = used;
+        if (typeof cap === 'number') state.callsCap = cap;
+        $('budget-counter').textContent =
+          state.callsUsed !== null && state.callsCap !== null
+            ? `${state.callsUsed}/${state.callsCap}`
+            : '—/—';
+      }
+
+      async function apiFetch(url, options = {}) {
+        const resp = await fetch(url, options);
+        let data = null;
+        const ct = resp.headers.get('content-type') || '';
+        if (ct.includes('application/json')) {
+          data = await resp.json();
+        } else {
+          const text = await resp.text();
+          data = { detail: text || resp.statusText };
+        }
+        if (data && typeof data === 'object') {
+          if (typeof data.daily_calls_used === 'number' || typeof data.daily_call_cap === 'number') {
+            updateBudget(data.daily_calls_used, data.daily_call_cap);
+          }
+        }
+        if (!resp.ok) {
+          const msg =
+            (data && (data.detail || data.message || data.error)) ||
+            `Request failed (HTTP ${resp.status})`;
+          const err = new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
+          err.status = resp.status;
+          throw err;
+        }
+        return data;
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {
+            // Fallback below
+          }
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // ---- Per-Boss Session Snapshot Save/Restore ----
+      function saveCurrentBossSnapshot() {
+        if (!state.selectedBossId || !state.session) return;
+        state.bossSessions[state.selectedBossId] = {
+          session: state.session,
+          entries: state.entries,
+          latestTurn: state.latestTurn,
+          selectedAbTurnId: state.selectedAbTurnId,
+          abCache: state.abCache,
+          receiptEnglish: state.receiptEnglish,
+          activeReceiptLang: state.activeReceiptLang,
+          receiptCache: state.receiptCache,
+          receiptError: state.receiptError,
+          lastDisplayedPrice: state.lastDisplayedPrice,
+          prevAskingPrice: state.prevAskingPrice,
+        };
+      }
+
+      function clearResetArm() {
+        if (state.resetConfirmTimer) {
+          clearTimeout(state.resetConfirmTimer);
+          state.resetConfirmTimer = null;
+        }
+        state.resetArmed = false;
+        const btn = $('new-round-btn');
+        btn.textContent = 'New Round';
+        btn.className = 'min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-line bg-white hover:border-slate-500 text-xs font-semibold text-ink transition-colors disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap';
+      }
+
+      // ---- Modal Focus Save/Restore & Focus Trap ----
+      function getFocusableIn(container) {
+        return Array.from(
+          container.querySelectorAll(
+            'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((node) => node.offsetParent !== null);
+      }
+
+      function openModal(modalId) {
+        state.lastFocusedEl = document.activeElement;
+        state.activeModalId = modalId;
+        const modal = $(modalId);
+        modal.classList.remove('hidden');
+        const focusable = getFocusableIn(modal);
+        if (focusable.length > 0) focusable[0].focus();
+      }
+
+      function closeModal(modalId) {
+        const modal = $(modalId);
+        if (modal.classList.contains('hidden')) return;
+        modal.classList.add('hidden');
+        if (state.activeModalId === modalId) state.activeModalId = null;
+        if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+          try { state.lastFocusedEl.focus(); } catch (_) {}
+        }
+        state.lastFocusedEl = null;
+      }
+
+      // ---- Persistent Web Audio Engine ----
+      function ensureAudioContext() {
+        if (!state.audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          state.audioCtx = new Ctx();
+          state.playAnalyser = state.audioCtx.createAnalyser();
+          state.playAnalyser.fftSize = 64;
+          state.playAnalyser.smoothingTimeConstant = 0.7;
+          state.playAnalyser.connect(state.audioCtx.destination);
+        }
+        return state.audioCtx;
+      }
+
+      function updateAudioUnlockUI() {
+        const dot = $('audio-state-dot');
+        const txt = $('audio-state-text');
+        if (state.audioUnlocked) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          txt.textContent = 'Voice auto-play on';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          txt.textContent = 'Tap to unlock voice';
+        }
+      }
+
+      async function unlockAudio() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return false;
+        if (ctx.state === 'suspended') {
+          try { await ctx.resume(); } catch (_) { return false; }
+        }
+        if (ctx.state === 'running' && !state.audioUnlocked) {
+          state.audioUnlocked = true;
+          updateAudioUnlockUI();
+          if (state.pendingUnlockTurn) {
+            const turn = state.pendingUnlockTurn;
+            state.pendingUnlockTurn = null;
+            playBase64Audio(`turn:${turn.turn_id}`, turn.audio_base64, true);
+          }
+        }
+        return ctx.state === 'running';
+      }
+
+      function attachAudioUnlockListeners() {
+        const events = ['pointerdown', 'keydown', 'touchstart', 'click'];
+        const handler = () => {
+          unlockAudio().then((ok) => {
+            if (ok) events.forEach((ev) => document.removeEventListener(ev, handler, true));
+          });
+        };
+        events.forEach((ev) => document.addEventListener(ev, handler, { capture: true, passive: true }));
+      }
+
+      function base64ToArrayBuffer(b64) {
+        const binary = window.atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      function resetWaveformBars(playKey) {
+        const bars = state.waveBarRegistry.get(playKey);
+        if (!bars) return;
+        const rest = [5, 9, 6, 12, 8, 10, 5];
+        bars.forEach((bar, i) => { bar.style.height = `${rest[i % rest.length]}px`; });
+      }
+
+      function stopActiveAudio() {
+        const prevKey = state.activePlayKey;
+        if (state.playRafId) {
+          cancelAnimationFrame(state.playRafId);
+          state.playRafId = null;
+        }
+        if (state.activeSource) {
+          try { state.activeSource.onended = null; state.activeSource.stop(); } catch (_) {}
+          try { state.activeSource.disconnect(); } catch (_) {}
+          state.activeSource = null;
+        }
+        state.activePlayKey = null;
+        if (prevKey) {
+          resetWaveformBars(prevKey);
+          refreshPlayerButtons(prevKey, false);
+        }
+      }
+
+      function refreshPlayerButtons(playKey, isPlaying) {
+        document.querySelectorAll(`[data-play-key="${CSS.escape(playKey)}"]`).forEach((btn) => {
+          btn.textContent = '';
+          btn.appendChild(buildPlayIconSvg(isPlaying));
+          btn.appendChild(el('span', { text: isPlaying ? 'Stop' : (btn.dataset.idleLabel || 'Play') }));
+          if (isPlaying) {
+            btn.classList.add('bg-emerald-700', 'text-white', 'border-emerald-700');
+            btn.classList.remove('bg-white', 'text-ink', 'border-line');
+          } else {
+            btn.classList.remove('bg-emerald-700', 'text-white', 'border-emerald-700');
+            btn.classList.add('bg-white', 'text-ink', 'border-line');
+          }
+        });
+        document.querySelectorAll(`[data-speaking-tag="${CSS.escape(playKey)}"]`).forEach((tag) => {
+          tag.classList.toggle('hidden', !isPlaying);
+        });
+      }
+
+      function startPlaybackWaveformLoop(playKey) {
+        if (!state.playAnalyser) return;
+        const data = new Uint8Array(state.playAnalyser.frequencyBinCount);
+        const tick = () => {
+          if (state.activePlayKey !== playKey) return;
+          state.playAnalyser.getByteFrequencyData(data);
+          const bars = state.waveBarRegistry.get(playKey);
+          if (bars) {
+            const binStep = Math.max(1, Math.floor(data.length / (bars.length + 2)));
+            for (let i = 0; i < bars.length; i += 1) {
+              const val = data[i * binStep] || 0;
+              bars[i].style.height = `${Math.max(4, Math.min(20, Math.round(4 + (val / 255) * 16)))}px`;
+            }
+          }
+          state.playRafId = requestAnimationFrame(tick);
+        };
+        state.playRafId = requestAnimationFrame(tick);
+      }
+
+      async function playBase64Audio(playKey, b64, isAutoPlay = false) {
+        if (!b64) return;
+        if (!isAutoPlay && state.activePlayKey === playKey) {
+          stopActiveAudio();
+          return;
+        }
+        stopActiveAudio();
+
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          if (isAutoPlay && !state.audioUnlocked) return;
+          try {
+            await ctx.resume();
+            state.audioUnlocked = ctx.state === 'running';
+            updateAudioUnlockUI();
+          } catch (_) { return; }
+        }
+
+        let buffer = state.audioBufferCache.get(playKey);
+        if (!buffer) {
+          try {
+            buffer = await ctx.decodeAudioData(base64ToArrayBuffer(b64).slice(0));
+            state.audioBufferCache.set(playKey, buffer);
+          } catch (_) {
+            showError('Could not decode boss audio stream. Replay or start a new round.');
+            return;
+          }
+        }
+
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(state.playAnalyser);
+        state.activeSource = source;
+        state.activePlayKey = playKey;
+        refreshPlayerButtons(playKey, true);
+        startPlaybackWaveformLoop(playKey);
+
+        source.onended = () => {
+          if (state.activeSource === source) stopActiveAudio();
+        };
+        try { source.start(0); } catch (_) { stopActiveAudio(); }
+      }
+
+      function createWaveformRow(playKey, barCount = 7, colorClass = 'bg-emerald-600') {
+        const rest = [5, 9, 6, 12, 8, 10, 5];
+        const bars = [];
+        const container = el('div', {
+          className: 'flex items-center gap-1 h-5 px-1',
+          'aria-hidden': 'true',
+        });
+        for (let i = 0; i < barCount; i += 1) {
+          const bar = el('span', {
+            className: `wave-bar ${colorClass}`,
+            style: { height: `${rest[i % rest.length]}px` },
+          });
+          bars.push(bar);
+          container.appendChild(bar);
+        }
+        state.waveBarRegistry.set(playKey, bars);
+        return container;
+      }
+
+      function animatePrice(targetPrice, previousPrice = null) {
+        const node = $('metric-current-price');
+        const tile = $('price-tile');
+        if (targetPrice === null || targetPrice === undefined) {
+          node.textContent = '—';
+          state.lastDisplayedPrice = null;
+          return;
+        }
+        const end = Math.round(Number(targetPrice));
+        const start = state.lastDisplayedPrice;
+        state.lastDisplayedPrice = end;
+
+        if (start === null || start === end) {
+          node.textContent = fmtINR(end);
+          if (previousPrice !== null && end === previousPrice && state.latestTurn && state.latestTurn.turn_number > 0) {
+            tile.classList.remove('price-firm-shake');
+            void tile.offsetWidth;
+            tile.classList.add('price-firm-shake');
+          }
+          return;
+        }
+        if (end < start) {
+          tile.classList.remove('price-drop-flash');
+          void tile.offsetWidth;
+          tile.classList.add('price-drop-flash');
+        }
+        const t0 = performance.now();
+        const step = (now) => {
+          const progress = Math.min(1, (now - t0) / 280);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          node.textContent = fmtINR(Math.round(start + (end - start) * eased));
+          if (progress < 1) requestAnimationFrame(step);
+          else node.textContent = fmtINR(end);
+        };
+        requestAnimationFrame(step);
+      }
+
+      // ---- Render Functions ----
+      function renderTopStatus() {
+        const dot = $('live-status-dot');
+        const lbl = $('live-status-label');
+        if (state.liveReady) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 live-pulse shrink-0';
+          lbl.textContent = 'Sarvam APIs Live';
+          $('key-banner').classList.add('hidden');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+          lbl.textContent = 'Key Required';
+          $('key-banner').classList.remove('hidden');
+        }
+        $('feed-tts-active-label').textContent = state.models.tts_primary_label || "Sarvam's latest TTS model";
+        updateAudioUnlockUI();
+      }
+
+      function renderBossTabs() {
+        const nav = $('boss-tabs');
+        nav.textContent = '';
+        for (const boss of state.bosses) {
+          const active = boss.id === state.selectedBossId;
+          const meta = BOSS_TAB_META[boss.id] || { shortName: boss.name, subtitle: boss.language_label };
+          const saved = active
+            ? state.session
+            : (state.bossSessions[boss.id] && state.bossSessions[boss.id].session);
+
+          let statusChipText = boss.language_code;
+          let statusChipClass = active
+            ? 'text-xs font-mono font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0'
+            : 'text-xs font-mono text-muted shrink-0';
+
+          if (saved && saved.turn_number > 0) {
+            if (saved.status === 'deal_locked') {
+              statusChipText = `✓ ${fmtINR(saved.current_price)}`;
+              statusChipClass = 'text-xs font-mono font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0';
+            } else if (saved.status === 'kicked_out') {
+              statusChipText = 'Kicked out';
+              statusChipClass = 'text-xs font-mono font-semibold text-rose-800 bg-rose-50 px-1.5 py-0.5 rounded shrink-0';
+            } else {
+              statusChipText = fmtINR(saved.current_price);
+            }
+          }
+
+          nav.appendChild(
+            el('button', {
+              type: 'button',
+              disabled: state.inFlight || state.startingSession,
+              onClick: () => selectBoss(boss.id, false),
+              className: active
+                ? 'min-h-[44px] shrink-0 lg:shrink px-3 py-1.5 rounded-lg bg-white text-ink shadow-sm border border-line text-left transition-colors disabled:opacity-60'
+                : 'min-h-[44px] shrink-0 lg:shrink px-3 py-1.5 rounded-lg bg-transparent text-muted hover:text-ink hover:bg-white/70 border border-transparent text-left transition-colors disabled:opacity-60',
+            }, [
+              el('div', { className: 'flex items-center justify-between gap-2' }, [
+                el('span', { className: 'text-sm font-bold whitespace-nowrap', text: meta.shortName }),
+                el('span', { className: statusChipClass, text: statusChipText }),
+              ]),
+              el('div', { className: 'hidden sm:block text-xs text-muted truncate', text: meta.subtitle }),
+            ])
+          );
+        }
+      }
+
+      function renderScoreboard() {
+        const boss = getActiveBoss();
+        const sess = state.session;
+        if (!boss) return;
+
+        const avatarBox = $('arena-avatar-box');
+        avatarBox.textContent = '';
+        avatarBox.appendChild(buildBossAvatarSvg(boss.id));
+
+        $('arena-boss-name').textContent = boss.name;
+        $('arena-lang-pill').textContent = `${boss.language_label} · ${boss.language_code}`;
+        $('arena-item').textContent = boss.item;
+
+        const status = sess ? sess.status : 'preview';
+        const statusPill = $('arena-status-pill');
+        statusPill.textContent = status.replace('_', ' ');
+        if (status === 'active') {
+          statusPill.className = 'px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-semibold uppercase shrink-0';
+        } else if (status === 'deal_locked') {
+          statusPill.className = 'px-2 py-0.5 rounded-full bg-ink text-white text-xs font-mono font-semibold uppercase shrink-0';
+        } else if (status === 'kicked_out') {
+          statusPill.className = 'px-2 py-0.5 rounded-full bg-rose-50 border border-rose-300 text-rose-800 text-xs font-mono font-semibold uppercase shrink-0';
+        } else {
+          statusPill.className = 'px-2 py-0.5 rounded-full bg-slate-100 text-muted text-xs font-mono font-semibold uppercase shrink-0';
+        }
+
+        const currentPrice = sess ? sess.current_price : boss.start_price;
+        const startPrice = sess ? sess.start_price : boss.start_price;
+        const savedAmount = sess ? sess.saved_amount : 0;
+        const savedPct = sess ? Number(sess.saved_pct || 0) : 0;
+        const patience = sess ? sess.patience : 100;
+        const roundNum = sess ? sess.turn_number : 0;
+
+        animatePrice(currentPrice, state.prevAskingPrice);
+        $('metric-round-badge').textContent = `Round ${roundNum}`;
+
+        const prevEl = $('metric-prev-price');
+        prevEl.textContent = fmtINR(startPrice);
+        prevEl.classList.toggle('hidden', savedAmount <= 0);
+
+        const savBadge = $('metric-savings-badge');
+        if (savedAmount > 0) {
+          savBadge.textContent = `-${fmtINR(savedAmount)} · ${savedPct.toFixed(1)}%`;
+          savBadge.classList.remove('hidden');
+        } else {
+          savBadge.classList.add('hidden');
+        }
+
+        const hintEl = $('metric-turn-hint');
+        if (state.latestTurn && state.latestTurn.turn_number > 0) {
+          if (state.latestTurn.price_delta < 0) {
+            hintEl.textContent = `Last turn dropped ${fmtINR(Math.abs(state.latestTurn.price_delta))}.`;
+            hintEl.className = 'text-xs text-emerald-800 font-semibold mt-1 tabular';
+          } else {
+            hintEl.textContent = 'Boss held firm — try a stronger angle or rival quote.';
+            hintEl.className = 'text-xs text-amber-800 font-semibold mt-1';
+          }
+        } else {
+          hintEl.textContent = `Opening quote ${fmtINR(startPrice)} — speak or type to haggle.`;
+          hintEl.className = 'text-xs text-muted mt-1 tabular';
+        }
+
+        $('metric-patience').textContent = String(patience);
+        const bar = $('metric-patience-bar');
+        bar.style.width = `${Math.max(0, Math.min(100, patience))}%`;
+        const mood = $('patience-mood-text');
+        if (patience >= 60) {
+          bar.className = 'h-full rounded-full bg-emerald-600 transition-all duration-500 ease-out';
+          mood.textContent = patience >= 85 ? 'Open to bargaining' : 'Listening closely';
+        } else if (patience >= 30) {
+          bar.className = 'h-full rounded-full bg-amber-500 transition-all duration-500 ease-out';
+          mood.textContent = 'Getting impatient';
+        } else {
+          bar.className = 'h-full rounded-full bg-rose-600 transition-all duration-500 ease-out';
+          mood.textContent = patience === 0 ? 'Walked out!' : 'Almost kicked out!';
+        }
+
+        const pDeltaEl = $('metric-patience-delta');
+        if (state.latestTurn && state.latestTurn.turn_number > 0 && state.latestTurn.patience_delta !== 0) {
+          const pd = state.latestTurn.patience_delta;
+          pDeltaEl.textContent = `${pd > 0 ? '+' : ''}${pd} HP`;
+          pDeltaEl.className = pd > 0
+            ? 'px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-xs font-semibold tabular'
+            : 'px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 text-xs font-semibold tabular';
+          pDeltaEl.classList.remove('hidden');
+        } else {
+          pDeltaEl.classList.add('hidden');
+        }
+
+        // Keep scoreboard action row strictly single-row
+        const isActive = status === 'active';
+        const isFinished = status === 'deal_locked' || status === 'kicked_out';
+        $('accept-deal-btn').classList.toggle('hidden', isFinished);
+        $('accept-deal-btn').disabled = !state.liveReady || !isActive || state.inFlight || state.startingSession;
+        $('view-receipt-btn').classList.toggle('hidden', !isFinished);
+        $('new-round-btn').disabled = !state.liveReady || state.inFlight || state.startingSession;
+        $('feed-turn-summary').textContent = roundNum > 0 ? `${roundNum} turn${roundNum === 1 ? '' : 's'} remembered` : 'Voice-first negotiation';
+
+        // Per-session Boss Memory Strip
+        const memStrip = $('session-memory-strip');
+        const mem = sess && sess.memory_summary;
+        if (mem && roundNum >= 1 && Array.isArray(mem.price_journey) && mem.price_journey.length > 1) {
+          memStrip.classList.remove('hidden');
+          $('memory-journey').textContent = mem.price_journey.slice(-5).map((p) => fmtINR(p)).join(' → ');
+
+          const offersEl = $('memory-offers');
+          if (Array.isArray(mem.buyer_offers) && mem.buyer_offers.length > 0) {
+            offersEl.textContent = `You pitched: ${mem.buyer_offers.slice(-3).map((p) => fmtINR(p)).join(', ')}`;
+            offersEl.classList.remove('hidden');
+          } else {
+            offersEl.classList.add('hidden');
+          }
+
+          const repEl = $('memory-repeat');
+          if (Array.isArray(mem.repeated_tactics) && mem.repeated_tactics.length > 0) {
+            repEl.textContent = `Repeated: ${mem.repeated_tactics.map(fmtTactic).join(', ')}`;
+            repEl.classList.remove('hidden');
+          } else {
+            repEl.classList.add('hidden');
+          }
+        } else {
+          memStrip.classList.add('hidden');
+        }
+      }
+
+      function renderQuickStarters() {
+        const row = $('quick-haggles-row');
+        row.textContent = '';
+        row.appendChild(el('span', { className: 'text-xs text-muted shrink-0', text: 'Starters:' }));
+
+        const boss = getActiveBoss();
+        const chips = boss && Array.isArray(boss.quick_haggles) ? boss.quick_haggles : [];
+        const labels = boss && Array.isArray(boss.quick_haggle_labels) ? boss.quick_haggle_labels : [];
+        const disabled =
+          !state.liveReady ||
+          !state.session ||
+          state.session.status !== 'active' ||
+          state.inFlight ||
+          state.startingSession ||
+          state.isRecording;
+
+        chips.forEach((fullText, idx) => {
+          const shortLabel = labels[idx] || `Idea ${idx + 1}`;
+          row.appendChild(
+            el('button', {
+              type: 'button',
+              disabled,
+              title: fullText,
+              onClick: () => submitTextTurn(fullText),
+              className: 'min-h-[36px] px-3 py-1 rounded-full border border-line bg-slate-50 hover:bg-slate-100 hover:border-slate-400 text-xs font-semibold text-muted hover:text-ink whitespace-nowrap transition-colors disabled:opacity-40 disabled:pointer-events-none',
+              text: shortLabel,
+            })
+          );
+        });
+      }
+
+      function renderControlsEnabled() {
+        const canAct =
+          state.liveReady &&
+          state.session &&
+          state.session.status === 'active' &&
+          !state.inFlight &&
+          !state.startingSession;
+
+        $('mic-btn').disabled = !canAct;
+        $('haggle-input').disabled = !canAct || state.isRecording;
+        $('send-btn').disabled = !canAct || state.isRecording;
+        renderQuickStarters();
+      }
+
+      function renderUserBubble(entry) {
+        const badgeText = entry.input_mode === 'voice'
+          ? `Voice · saaras:v4${entry.detected_language ? ` · ${entry.detected_language}` : ''}`
+          : 'Text';
+
+        return el('div', { className: 'flex justify-end msg-enter' }, [
+          el('div', { className: 'max-w-[88%] flex flex-col items-end gap-1' }, [
+            el('div', { className: 'flex items-center gap-1.5 text-xs text-muted px-1' }, [
+              el('span', { className: 'font-semibold text-ink', text: 'You' }),
+              el('span', {
+                className: entry.input_mode === 'voice'
+                  ? 'px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-xs'
+                  : 'px-2 py-0.5 rounded bg-slate-100 text-muted font-mono text-xs',
+                text: badgeText,
+              }),
+            ]),
+            el('div', {
+              className: 'rounded-2xl rounded-tr-sm bg-ink text-white px-4 py-2.5 text-sm leading-relaxed shadow-sm break-words',
+              text: entry.text,
+            }),
+          ]),
+        ]);
+      }
+
+      function renderBossBubble(turn) {
+        const boss = getActiveBoss();
+        const playKey = `turn:${turn.turn_id}`;
+        const isPlaying = state.activePlayKey === playKey;
+        const hasAudio = Boolean(turn.audio_base64);
+        const isSelectedAb = state.selectedAbTurnId === turn.turn_id;
+        const metaText = fmtAudioMeta(turn.sample_rate, turn.temperature, turn.speaker);
+
+        const playBtn = hasAudio
+          ? el('button', {
+              type: 'button',
+              'data-play-key': playKey,
+              'data-idle-label': 'Replay',
+              onClick: () => playBase64Audio(playKey, turn.audio_base64, false),
+              className: isPlaying
+                ? 'min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-700 bg-emerald-700 text-white text-xs font-semibold shrink-0'
+                : 'min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-white hover:border-ink text-ink text-xs font-semibold shrink-0',
+            }, [
+              buildPlayIconSvg(isPlaying),
+              el('span', { text: isPlaying ? 'Stop' : 'Replay' }),
+            ])
+          : null;
+
+        const audioStrip = hasAudio
+          ? el('div', { className: 'mt-2.5 rounded-xl bg-slate-50 border border-line px-2.5 py-2 space-y-1' }, [
+              el('div', { className: 'flex flex-wrap items-center gap-2' }, [
+                playBtn,
+                createWaveformRow(playKey, 7, 'bg-emerald-600'),
+                el('span', {
+                  'data-speaking-tag': playKey,
+                  className: isPlaying
+                    ? 'text-xs font-mono font-bold text-emerald-800 uppercase'
+                    : 'hidden text-xs font-mono font-bold text-emerald-800 uppercase',
+                  text: 'Speaking',
+                }),
+                el('span', { className: 'ml-auto flex items-center gap-1.5 text-xs font-mono text-muted' }, [
+                  el('span', { text: turn.tts_label || state.models.tts_primary_label }),
+                  turn.telemetry && turn.telemetry.tts_ms
+                    ? el('span', { className: 'px-1.5 py-0.5 rounded bg-white border border-line tabular text-ink font-semibold', text: fmtMs(turn.telemetry.tts_ms) })
+                    : null,
+                ]),
+              ]),
+              metaText
+                ? el('p', { className: 'text-xs font-mono text-muted truncate px-0.5', text: metaText })
+                : null,
+            ])
+          : null;
+
+        const priceDeltaPill =
+          turn.turn_number > 0
+            ? turn.price_delta < 0
+              ? el('span', {
+                  className: 'px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold tabular',
+                  text: `-${fmtINR(Math.abs(turn.price_delta))}`,
+                })
+              : el('span', {
+                  className: 'px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold',
+                  text: 'Held firm',
+                })
+            : null;
+
+        const abBtn = state.liveReady
+          ? el('button', {
+              type: 'button',
+              onClick: () => openAbForTurn(turn, true),
+              className: isSelectedAb
+                ? 'min-h-[36px] inline-flex items-center px-3 py-1 rounded-full bg-ink text-white text-xs font-semibold'
+                : 'min-h-[36px] inline-flex items-center px-3 py-1 rounded-full border border-line bg-white hover:border-ink text-ink text-xs font-semibold',
+              text: isSelectedAb ? 'In A/B Lab' : 'A/B Compare',
+            })
+          : null;
+
+        const unmuteBtn =
+          hasAudio && turn.turn_number === 0 && !state.audioUnlocked && state.pendingUnlockTurn
+            ? el('button', {
+                type: 'button',
+                onClick: () => unlockAudio(),
+                className: 'min-h-[36px] inline-flex items-center px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold',
+                text: 'Tap to unmute',
+              })
+            : null;
+
+        return el('div', { className: 'flex justify-start msg-enter' }, [
+          el('div', { className: 'max-w-[96%] sm:max-w-[90%] flex items-start gap-2.5' }, [
+            el('div', {
+              className: 'hidden sm:flex w-9 h-9 rounded-xl border border-line bg-white items-center justify-center shrink-0 mt-5',
+            }, [boss ? buildBossAvatarSvg(boss.id) : null]),
+
+            el('div', { className: 'flex-1 min-w-0' }, [
+              el('div', { className: 'flex flex-wrap items-center gap-1.5 mb-1 px-0.5 text-xs text-muted' }, [
+                el('span', { className: 'font-bold text-ink', text: boss ? boss.name : 'Boss' }),
+                el('span', { className: 'tabular', text: turn.turn_number === 0 ? 'Opening' : `Turn #${turn.turn_number}` }),
+                priceDeltaPill,
+              ]),
+
+              el('div', { className: 'rounded-2xl rounded-tl-sm bg-white border border-line px-4 py-3 shadow-sm' }, [
+                el('p', {
+                  className: 'text-base leading-relaxed font-normal text-ink break-words',
+                  text: turn.boss_reply,
+                }),
+                turn.english_subtitle
+                  ? el('p', {
+                      className: 'mt-1.5 text-xs leading-snug text-muted',
+                      text: `mayura:v1 · ${turn.english_subtitle}`,
+                    })
+                  : null,
+                audioStrip,
+                (abBtn || unmuteBtn)
+                  ? el('div', { className: 'mt-2 flex flex-wrap items-center gap-2' }, [
+                      abBtn,
+                      unmuteBtn,
+                      turn.turn_number > 0 && turn.telemetry && typeof turn.telemetry.total_ms === 'number'
+                        ? el('span', {
+                            className: 'ml-auto text-xs font-mono text-muted tabular',
+                            text: `total ${fmtMs(turn.telemetry.total_ms)}`,
+                          })
+                        : null,
+                    ])
+                  : null,
+              ]),
+            ]),
+          ]),
+        ]);
+      }
+
+      function renderFeed() {
+        const container = $('feed-container');
+        container.textContent = '';
+
+        if (state.entries.length === 0 && !state.startingSession) {
+          const boss = getActiveBoss();
+          if (boss) {
+            container.appendChild(
+              renderBossBubble({
+                turn_id: 'preview',
+                turn_number: 0,
+                boss_reply: boss.opening_line,
+                english_subtitle: boss.opening_subtitle,
+                audio_base64: '',
+                tts_label: '',
+                pace: 1.0,
+                pitch: 0.0,
+                price_delta: 0,
+                telemetry: {},
+              })
+            );
+          }
+          return;
+        }
+
+        for (const entry of state.entries) {
+          container.appendChild(
+            entry.kind === 'user' ? renderUserBubble(entry) : renderBossBubble(entry.turn)
+          );
+        }
+      }
+
+      function scrollFeedToBottom() {
+        const scroller = $('feed-scroll');
+        requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
+      }
+
+      function renderPipelineInspector() {
+        const rows = $('pipeline-rows');
+        rows.textContent = '';
+
+        const turn = state.latestTurn;
+        const tel = turn && turn.telemetry ? turn.telemetry : null;
+        const hasFullTurn = turn && turn.turn_number > 0 && tel;
+
+        const items = [
+          {
+            name: 'Saaras v4',
+            ms: hasFullTurn ? tel.stt_ms : null,
+            naLabel: hasFullTurn && tel.stt_ms === null ? 'Text turn' : 'Next turn',
+            barClass: 'bg-slate-700',
+          },
+          {
+            name: 'Sarvam Prism',
+            ms: hasFullTurn ? tel.prism_ms : null,
+            naLabel: 'Next turn',
+            barClass: 'bg-emerald-600',
+          },
+          {
+            name: 'Sarvam 105B',
+            ms: hasFullTurn ? tel.chat_ms : null,
+            naLabel: 'Next turn',
+            barClass: 'bg-slate-800',
+          },
+          {
+            name: (turn && turn.tts_label) || state.models.tts_primary_label || "Sarvam's latest TTS model",
+            ms: tel && typeof tel.tts_ms === 'number' && tel.tts_ms > 0 ? tel.tts_ms : null,
+            naLabel: 'Next turn',
+            barClass: 'bg-ink',
+          },
+          {
+            name: 'Mayura v1',
+            ms: hasFullTurn ? tel.subtitle_ms : null,
+            naLabel: 'Next turn',
+            barClass: 'bg-amber-500',
+          },
+        ];
+
+        const maxMs = Math.max(500, ...items.map((it) => (typeof it.ms === 'number' ? it.ms : 0)));
+
+        for (const item of items) {
+          const hasMs = typeof item.ms === 'number';
+          const pct = hasMs ? Math.max(5, Math.min(100, Math.round((item.ms / maxMs) * 100))) : 0;
+
+          rows.appendChild(
+            el('div', { className: 'space-y-0.5' }, [
+              el('div', { className: 'flex items-center justify-between gap-2 text-xs' }, [
+                el('span', { className: 'font-semibold text-ink truncate', text: item.name }),
+                el('span', {
+                  className: hasMs ? 'tabular font-bold text-ink shrink-0' : 'tabular text-muted shrink-0',
+                  text: hasMs ? fmtMs(item.ms) : item.naLabel,
+                }),
+              ]),
+              el('div', { className: 'w-full h-1.5 rounded-full bg-slate-100 overflow-hidden' }, [
+                el('div', {
+                  className: `h-full rounded-full ${item.barClass} transition-all duration-500`,
+                  style: { width: `${pct}%` },
+                }),
+              ]),
+            ])
+          );
+        }
+
+        if (hasFullTurn && typeof tel.total_ms === 'number') {
+          $('pipeline-total-badge').textContent = fmtMs(tel.total_ms);
+        } else if (tel && typeof tel.tts_ms === 'number' && tel.tts_ms > 0) {
+          $('pipeline-total-badge').textContent = fmtMs(tel.tts_ms);
+        } else {
+          $('pipeline-total-badge').textContent = '— ms';
+        }
+      }
+
+      function renderPrismBrain() {
+        const turn = state.latestTurn;
+        const prism = turn && turn.prism ? turn.prism : null;
+        const metaEl = $('prosody-audio-meta');
+        const audioMeta = turn ? fmtAudioMeta(turn.sample_rate, turn.temperature, turn.speaker) : '';
+
+        if (audioMeta) {
+          metaEl.textContent = audioMeta;
+          metaEl.classList.remove('hidden');
+        } else {
+          metaEl.classList.add('hidden');
+        }
+
+        if (!prism) {
+          $('prism-turn-tag').textContent = 'Ready for Round 1';
+          $('prism-tactic-pill').textContent = 'Next turn';
+          $('prism-confidence').textContent = '—';
+          $('prism-persuasion-val').textContent = '— / 5.0';
+          $('prism-persuasion-bar').style.width = '0%';
+          $('prism-offended-val').textContent = '—';
+          $('prism-offended-bar').style.width = '0%';
+          $('prism-offended-bar').className = 'h-full rounded-full bg-slate-400 transition-all duration-500';
+          const pace0 = turn ? Number(turn.pace || 1.0) : 1.0;
+          const pitch0 = turn ? Number(turn.pitch || 0.0) : 0.0;
+          $('prosody-pace-badge').textContent = `pace ${pace0.toFixed(2)}×`;
+          $('prosody-pitch-badge').textContent = `pitch ${pitch0 >= 0 ? '+' : ''}${pitch0.toFixed(2)}`;
+          return;
+        }
+
+        const pVal = Number(prism.persuasion || 0);
+        const oVal = Number(prism.boss_offended || 0);
+        const confVal = Number(prism.tactic_confidence || 0);
+
+        $('prism-turn-tag').textContent = `Turn #${turn.turn_number}`;
+        $('prism-tactic-pill').textContent = fmtTactic(prism.tactic);
+        $('prism-confidence').textContent = `${Math.round(confVal * 100)}%`;
+
+        $('prism-persuasion-val').textContent = `${pVal.toFixed(2)} / 5.0`;
+        $('prism-persuasion-bar').style.width = `${Math.max(0, Math.min(100, (pVal / 5.0) * 100))}%`;
+        $('prism-persuasion-bar').className =
+          pVal >= 3.5 ? 'h-full rounded-full bg-emerald-600 transition-all duration-500'
+          : pVal >= 2.0 ? 'h-full rounded-full bg-amber-500 transition-all duration-500'
+          : 'h-full rounded-full bg-rose-600 transition-all duration-500';
+
+        $('prism-offended-val').textContent = `${Math.round(oVal * 100)}%`;
+        $('prism-offended-bar').style.width = `${Math.max(0, Math.min(100, oVal * 100))}%`;
+        $('prism-offended-bar').className =
+          oVal >= 0.65 ? 'h-full rounded-full bg-rose-600 transition-all duration-500'
+          : oVal >= 0.35 ? 'h-full rounded-full bg-amber-500 transition-all duration-500'
+          : 'h-full rounded-full bg-emerald-600 transition-all duration-500';
+
+        const pace = Number(turn.pace || 1.0);
+        const pitch = Number(turn.pitch || 0.0);
+        $('prosody-pace-badge').textContent = `pace ${pace.toFixed(2)}×`;
+        $('prosody-pitch-badge').textContent = `pitch ${pitch >= 0 ? '+' : ''}${pitch.toFixed(2)}`;
+      }
+
+      function findBossTurnById(turnId) {
+        const entry = state.entries.find((e) => e.kind === 'boss' && e.turn.turn_id === turnId);
+        return entry ? entry.turn : null;
+      }
+
+      function buildAbPlayerRow(turnId, side, payload) {
+        const playKey = `ab:${turnId}:${side}`;
+        const isPlaying = state.activePlayKey === playKey;
+        const barColor = side === 'primary' ? 'bg-slate-800' : 'bg-emerald-600';
+        const meta = fmtAudioMeta(payload.sample_rate, payload.temperature, payload.speaker);
+
+        return el('div', { className: 'rounded-xl border border-line bg-slate-50 px-2.5 py-2 space-y-1' }, [
+          el('div', { className: 'flex items-center justify-between gap-2 text-xs' }, [
+            el('span', { className: 'font-bold text-ink truncate', text: payload.label }),
+            el('span', { className: 'px-1.5 py-0.5 rounded bg-white border border-line font-semibold tabular text-ink shrink-0', text: fmtMs(payload.latency_ms) }),
+          ]),
+          el('div', { className: 'flex items-center gap-2' }, [
+            el('button', {
+              type: 'button',
+              'data-play-key': playKey,
+              'data-idle-label': 'Play',
+              onClick: () => playBase64Audio(playKey, payload.audio_base64, false),
+              className: isPlaying
+                ? 'min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-700 bg-emerald-700 text-white text-xs font-semibold shrink-0'
+                : 'min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-line bg-white hover:border-ink text-ink text-xs font-semibold shrink-0',
+            }, [
+              buildPlayIconSvg(isPlaying),
+              el('span', { text: isPlaying ? 'Stop' : 'Play' }),
+            ]),
+            createWaveformRow(playKey, 7, barColor),
+            el('span', {
+              'data-speaking-tag': playKey,
+              className: isPlaying ? 'ml-auto text-xs font-mono text-emerald-800 font-bold' : 'hidden ml-auto text-xs font-mono text-emerald-800 font-bold',
+              text: 'Live',
+            }),
+          ]),
+          meta ? el('p', { className: 'text-xs font-mono text-muted truncate', text: meta }) : null,
+        ]);
+      }
+
+      function renderAbLab() {
+        const turnId = state.selectedAbTurnId || (state.latestTurn && state.latestTurn.turn_id);
+        const turn = turnId ? findBossTurnById(turnId) : null;
+        const canUse = Boolean(state.liveReady && state.session && turn);
+
+        $('ab-run-btn').disabled = !canUse || Boolean(turn && state.abCache[turn.turn_id] && state.abCache[turn.turn_id].loading);
+        $('inspector-export-btn').disabled = !state.session;
+
+        const info = $('ab-lab-turn-info');
+        const loading = $('ab-lab-loading');
+        const errBox = $('ab-lab-error');
+        const results = $('ab-lab-results');
+
+        if (!turn) {
+          info.textContent = 'Latest vs Bulbul v4 Flash';
+          loading.classList.add('hidden');
+          errBox.classList.add('hidden');
+          results.classList.add('hidden');
+          renderAbTags(null);
+          return;
+        }
+
+        info.textContent = turn.turn_number === 0 ? 'Opening greeting' : `Turn #${turn.turn_number}`;
+        const ab = state.abCache[turn.turn_id];
+        if (ab && ab.loading) {
+          loading.classList.remove('hidden');
+          errBox.classList.add('hidden');
+          results.classList.add('hidden');
+        } else if (ab && ab.error) {
+          loading.classList.add('hidden');
+          errBox.textContent = ab.error;
+          errBox.classList.remove('hidden');
+          results.classList.add('hidden');
+        } else if (ab && ab.primary && ab.compare) {
+          loading.classList.add('hidden');
+          errBox.classList.add('hidden');
+          results.classList.remove('hidden');
+
+          $('ab-primary-slot').textContent = '';
+          $('ab-primary-slot').appendChild(buildAbPlayerRow(turn.turn_id, 'primary', ab.primary));
+          $('ab-compare-slot').textContent = '';
+          $('ab-compare-slot').appendChild(buildAbPlayerRow(turn.turn_id, 'compare', ab.compare));
+
+          const diff = Math.round(Number(ab.latency_diff_ms || 0));
+          $('ab-diff-badge').textContent = `${diff > 0 ? '+' : ''}${diff} ms`;
+        } else {
+          loading.classList.add('hidden');
+          errBox.classList.add('hidden');
+          results.classList.add('hidden');
+        }
+
+        renderAbTags(turn);
+      }
+
+      function renderAbTags(turn) {
+        const row = $('ab-tags-row');
+        row.textContent = '';
+        const selectedTags = turn && Array.isArray(turn.feedback_tags) ? turn.feedback_tags : [];
+
+        for (const tag of FEEDBACK_TAGS) {
+          const active = selectedTags.includes(tag);
+          row.appendChild(
+            el('button', {
+              type: 'button',
+              'aria-pressed': String(active),
+              disabled: !turn || !state.session,
+              onClick: () => { if (turn) toggleFeedbackTag(turn, tag); },
+              className: active
+                ? 'min-h-[36px] px-2.5 py-1 rounded-full bg-ink text-white text-xs font-semibold transition-colors'
+                : 'min-h-[36px] px-2.5 py-1 rounded-full border border-line bg-white hover:border-slate-500 text-muted hover:text-ink text-xs font-semibold transition-colors disabled:opacity-40 disabled:pointer-events-none',
+              text: tag,
+            })
+          );
+        }
+      }
+
+      function renderAll() {
+        renderTopStatus();
+        renderBossTabs();
+        renderScoreboard();
+        renderFeed();
+        renderControlsEnabled();
+        renderPipelineInspector();
+        renderPrismBrain();
+        renderAbLab();
+      }
+
+      // ---- In-flight progress ----
+      function startInFlight(isVoice) {
+        state.inFlight = true;
+        state.inFlightStartMs = performance.now();
+        $('inflight-card').classList.remove('hidden');
+
+        const steps = isVoice
+          ? [
+              { label: 'Saaras v4', statusText: 'Transcribing voice with Saaras v4…', delayMs: 0 },
+              { label: 'Prism', statusText: 'Scoring tactic with Sarvam Prism…', delayMs: 900 },
+              { label: '105B + Voice', statusText: 'Generating comeback & 48 kHz voice…', delayMs: 1600 },
+            ]
+          : [
+              { label: 'Prism', statusText: 'Scoring tactic with Sarvam Prism…', delayMs: 0 },
+              { label: 'Sarvam 105B', statusText: 'Writing unscripted reply…', delayMs: 650 },
+              { label: 'Voice + Mayura', statusText: 'Synthesizing 48 kHz voice & subtitle…', delayMs: 1350 },
+            ];
+
+        const updateStage = () => {
+          const elapsedMs = performance.now() - state.inFlightStartMs;
+          $('inflight-elapsed').textContent = `${(elapsedMs / 1000).toFixed(1)}s`;
+          let activeIdx = 0;
+          for (let i = 0; i < steps.length; i += 1) {
+            if (elapsedMs >= steps[i].delayMs) activeIdx = i;
+          }
+          $('inflight-stage-text').textContent = steps[activeIdx].statusText;
+          const stepsRow = $('inflight-steps');
+          stepsRow.textContent = '';
+          steps.forEach((st, idx) => {
+            const cls =
+              idx < activeIdx
+                ? 'px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold'
+                : idx === activeIdx
+                ? 'px-2 py-0.5 rounded-full bg-ink text-white font-semibold'
+                : 'px-2 py-0.5 rounded-full bg-slate-100 text-muted';
+            stepsRow.appendChild(el('span', { className: cls, text: st.label }));
+          });
+        };
+
+        updateStage();
+        state.inFlightTimer = setInterval(updateStage, 100);
+        renderControlsEnabled();
+        renderBossTabs();
+        renderScoreboard();
+        scrollFeedToBottom();
+      }
+
+      function stopInFlight() {
+        state.inFlight = false;
+        if (state.inFlightTimer) {
+          clearInterval(state.inFlightTimer);
+          state.inFlightTimer = null;
+        }
+        $('inflight-card').classList.add('hidden');
+        renderControlsEnabled();
+        renderBossTabs();
+        renderScoreboard();
+      }
+
+      // ---- Core API Flows (with Per-Boss Session Memory!) ----
+      async function selectBoss(bossId, forceFresh = false) {
+        if (state.inFlight || state.startingSession) return;
+        cancelRecording();
+        stopActiveAudio();
+        clearResetArm();
+        showError('');
+        showDockHint('');
+        closeModal('end-modal');
+
+        // Save outgoing boss conversation before switching!
+        if (state.selectedBossId && state.session) {
+          saveCurrentBossSnapshot();
+        }
+
+        state.selectedBossId = bossId;
+
+        // Restore cached conversation immediately if user revisits this boss (0 API calls!)
+        if (!forceFresh && state.bossSessions[bossId]) {
+          const snap = state.bossSessions[bossId];
+          state.session = snap.session;
+          state.entries = snap.entries;
+          state.latestTurn = snap.latestTurn;
+          state.selectedAbTurnId = snap.selectedAbTurnId;
+          state.abCache = snap.abCache || {};
+          state.receiptEnglish = snap.receiptEnglish || '';
+          state.activeReceiptLang = snap.activeReceiptLang || 'en-IN';
+          state.receiptCache = snap.receiptCache || {};
+          state.receiptError = snap.receiptError || null;
+          state.lastDisplayedPrice = snap.lastDisplayedPrice;
+          state.prevAskingPrice = snap.prevAskingPrice;
+          state.pendingUnlockTurn = null;
+          renderAll();
+          scrollFeedToBottom();
+          return;
+        }
+
+        state.session = null;
+        state.entries = [];
+        state.latestTurn = null;
+        state.selectedAbTurnId = null;
+        state.abCache = {};
+        state.receiptEnglish = '';
+        state.receiptCache = {};
+        state.receiptError = null;
+        state.activeReceiptLang = 'en-IN';
+        state.lastDisplayedPrice = null;
+        state.prevAskingPrice = null;
+        state.pendingUnlockTurn = null;
+        delete state.bossSessions[bossId];
+
+        if (!state.liveReady) {
+          renderAll();
+          return;
+        }
+
+        state.startingSession = true;
+        renderAll();
+        $('session-loading').classList.remove('hidden');
+
+        try {
+          const data = await apiFetch('/api/session/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ boss_id: bossId, synthesize_intro: true }),
+          });
+          state.session = data.session;
+          const opening = data.opening_turn;
+          if (opening) {
+            state.entries = [{ kind: 'boss', turn: opening }];
+            state.latestTurn = opening;
+            state.selectedAbTurnId = opening.turn_id;
+            if (opening.audio_base64) {
+              if (state.audioUnlocked) {
+                playBase64Audio(`turn:${opening.turn_id}`, opening.audio_base64, true);
+              } else {
+                state.pendingUnlockTurn = opening;
+              }
+            }
+          }
+          saveCurrentBossSnapshot();
+        } catch (err) {
+          showError(err.message || 'Could not start round. Please check your Sarvam key.');
+        } finally {
+          state.startingSession = false;
+          $('session-loading').classList.add('hidden');
+          renderAll();
+          scrollFeedToBottom();
+        }
+      }
+
+      async function handleTurnResponse(data, inputMode, fallbackUserText) {
+        const turn = data.turn;
+        state.prevAskingPrice = turn ? turn.previous_price : null;
+        state.session = data.session;
+
+        state.entries.push({
+          kind: 'user',
+          text: (turn && turn.user_text) || fallbackUserText || '',
+          input_mode: inputMode,
+          detected_language: turn ? turn.detected_language : null,
+        });
+        if (turn) {
+          state.entries.push({ kind: 'boss', turn });
+          state.latestTurn = turn;
+          state.selectedAbTurnId = turn.turn_id;
+        }
+
+        if (data.receipt_english) {
+          state.receiptEnglish = data.receipt_english;
+          state.receiptCache = {
+            'en-IN': { text: data.receipt_english, latency_ms: 0, model: 'passthrough' },
+          };
+          state.receiptError = null;
+          state.activeReceiptLang = 'en-IN';
+        }
+
+        saveCurrentBossSnapshot();
+        renderAll();
+        scrollFeedToBottom();
+
+        if (turn && turn.audio_base64) {
+          playBase64Audio(`turn:${turn.turn_id}`, turn.audio_base64, true);
+        }
+        if (state.session && state.session.status !== 'active') {
+          openEndModal();
+        }
+      }
+
+      async function submitTextTurn(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text || !state.session || state.session.status !== 'active' || state.inFlight) return;
+        unlockAudio();
+        showError('');
+        showDockHint('');
+        clearResetArm();
+        $('haggle-input').value = '';
+        startInFlight(false);
+
+        try {
+          const data = await apiFetch('/api/turn', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_id: state.session.session_id, text }),
+          });
+          await handleTurnResponse(data, 'text', text);
+        } catch (err) {
+          showError(err.message || 'Turn failed — check your connection and resend.');
+        } finally {
+          stopInFlight();
+        }
+      }
+
+      async function submitVoiceTurn(audioBlob, filename) {
+        if (!state.session || state.session.status !== 'active' || state.inFlight) return;
+        unlockAudio();
+        showError('');
+        showDockHint('');
+        clearResetArm();
+        startInFlight(true);
+
+        try {
+          const form = new FormData();
+          form.append('session_id', state.session.session_id);
+          form.append('audio', audioBlob, filename);
+          const data = await apiFetch('/api/turn', { method: 'POST', body: form });
+          await handleTurnResponse(data, 'voice', '');
+        } catch (err) {
+          showError(err.message || 'Voice turn failed — please speak again.');
+        } finally {
+          stopInFlight();
+        }
+      }
+
+      async function openAbForTurn(turn, autoRun = true) {
+        state.selectedAbTurnId = turn.turn_id;
+        renderFeed();
+        renderAbLab();
+        if (window.innerWidth < 1024) {
+          $('ab-lab-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        const cached = state.abCache[turn.turn_id];
+        if (autoRun && (!cached || cached.error)) {
+          await runAbComparison(turn);
+        }
+      }
+
+      async function runAbComparison(turn) {
+        if (!state.session || !turn) return;
+        unlockAudio();
+        state.abCache[turn.turn_id] = { loading: true, error: null };
+        renderAbLab();
+
+        try {
+          const data = await apiFetch('/api/tts-ab', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_id: state.session.session_id, turn_id: turn.turn_id }),
+          });
+          state.abCache[turn.turn_id] = {
+            loading: false,
+            error: null,
+            primary: data.primary,
+            compare: data.compare,
+            latency_diff_ms: data.latency_diff_ms,
+          };
+          if (Array.isArray(data.tags)) turn.feedback_tags = data.tags;
+          state.audioBufferCache.delete(`ab:${turn.turn_id}:primary`);
+          state.audioBufferCache.delete(`ab:${turn.turn_id}:compare`);
+          saveCurrentBossSnapshot();
+        } catch (err) {
+          state.abCache[turn.turn_id] = {
+            loading: false,
+            error: err.message || 'A/B comparison failed.',
+          };
+        }
+        renderAbLab();
+      }
+
+      async function toggleFeedbackTag(turn, tag) {
+        if (!state.session || !turn) return;
+        try {
+          const data = await apiFetch('/api/tts-ab', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: state.session.session_id,
+              turn_id: turn.turn_id,
+              feedback_tag: tag,
+            }),
+          });
+          turn.feedback_tags = Array.isArray(data.tags) ? data.tags : turn.feedback_tags;
+          saveCurrentBossSnapshot();
+          renderAbTags(turn);
+        } catch (err) {
+          showError(err.message || 'Could not update feedback tag.');
+        }
+      }
+
+      async function handleAcceptDeal() {
+        if (!state.session || state.session.status !== 'active' || state.inFlight) return;
+        showError('');
+        clearResetArm();
+        try {
+          const data = await apiFetch('/api/session/accept', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_id: state.session.session_id }),
+          });
+          state.session = data.session;
+          state.receiptEnglish = data.receipt_english || '';
+          state.receiptCache = {
+            'en-IN': { text: state.receiptEnglish, latency_ms: 0, model: 'passthrough' },
+          };
+          state.receiptError = null;
+          state.activeReceiptLang = 'en-IN';
+          saveCurrentBossSnapshot();
+          renderAll();
+          openEndModal();
+        } catch (err) {
+          showError(err.message || 'Could not lock deal.');
+        }
+      }
+
+      function handleNewRoundClick() {
+        if (!state.selectedBossId || state.inFlight || state.startingSession) return;
+        if (state.session && state.session.status === 'active' && state.session.turn_number > 0 && !state.resetArmed) {
+          state.resetArmed = true;
+          const btn = $('new-round-btn');
+          btn.textContent = 'Confirm Reset?';
+          btn.className = 'min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-800 transition-colors whitespace-nowrap';
+          state.resetConfirmTimer = setTimeout(clearResetArm, 3500);
+          return;
+        }
+        clearResetArm();
+        selectBoss(state.selectedBossId, true);
+      }
+
+      // ---- Thermal-Paper Receipt Modal ----
+      function openEndModal() {
+        const sess = state.session;
+        if (!sess) return;
+        const isDeal = sess.status === 'deal_locked';
+        $('end-modal-badge').textContent = isDeal ? 'DEAL LOCKED' : 'KICKED OUT';
+        $('end-modal-badge').className = isDeal
+          ? 'px-2.5 py-0.5 rounded bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider'
+          : 'px-2.5 py-0.5 rounded bg-rose-700 text-white text-xs font-bold uppercase tracking-wider';
+
+        $('end-modal-boss').textContent = sess.boss_name || '';
+        $('end-modal-item').textContent = sess.item || '';
+        $('end-start-price').textContent = fmtINR(sess.start_price);
+        $('end-final-price').textContent = fmtINR(sess.current_price);
+        $('end-saved').textContent = `${fmtINR(sess.saved_amount)} (${Number(sess.saved_pct || 0).toFixed(1)}%)`;
+        $('end-floor-price').textContent = sess.floor_price !== undefined ? fmtINR(sess.floor_price) : '—';
+        $('end-extraction-pct').textContent =
+          sess.extraction_pct !== undefined ? `${Number(sess.extraction_pct).toFixed(1)}% of margin` : '—';
+        $('end-rounds').textContent = `${sess.turn_number} / ${sess.patience} HP`;
+
+        const lastBoss = state.latestTurn;
+        $('end-boss-quote').textContent = lastBoss ? `"${lastBoss.boss_reply}"` : '';
+        $('end-boss-quote-en').textContent = lastBoss && lastBoss.english_subtitle ? lastBoss.english_subtitle : '';
+
+        renderReceiptLangPills();
+        renderReceiptContent();
+        openModal('end-modal');
+      }
+
+      function renderReceiptLangPills() {
+        const wrap = $('receipt-lang-pills');
+        wrap.textContent = '';
+        for (const lang of state.receiptLanguages) {
+          const active = lang.code === state.activeReceiptLang;
+          wrap.appendChild(
+            el('button', {
+              type: 'button',
+              disabled: state.receiptLoading,
+              onClick: () => selectReceiptLanguage(lang.code),
+              className: active
+                ? 'min-h-[38px] sm:min-h-[32px] px-2.5 py-1 rounded bg-ink text-white text-xs font-sans font-semibold'
+                : 'min-h-[38px] sm:min-h-[32px] px-2.5 py-1 rounded border border-slate-300 bg-white hover:border-ink text-ink text-xs font-sans font-semibold disabled:opacity-50',
+              text: lang.label,
+            })
+          );
+        }
+      }
+
+      function renderReceiptContent() {
+        const loading = $('receipt-loading');
+        const txt = $('receipt-text');
+        const tel = $('receipt-telemetry');
+
+        if (state.receiptLoading) {
+          loading.classList.remove('hidden');
+          txt.classList.add('hidden');
+          tel.classList.add('hidden');
+          return;
+        }
+        loading.classList.add('hidden');
+        txt.classList.remove('hidden');
+
+        if (state.receiptError && state.receiptError.code === state.activeReceiptLang) {
+          txt.textContent = state.receiptError.message;
+          tel.textContent = 'Click pill to retry';
+          tel.classList.remove('hidden');
+          return;
+        }
+
+        const cached = state.receiptCache[state.activeReceiptLang];
+        if (cached) {
+          txt.textContent = cached.text;
+          tel.textContent = state.activeReceiptLang === 'en-IN'
+            ? 'Canonical EN'
+            : `${cached.model} · ${fmtMs(cached.latency_ms)}`;
+          tel.classList.remove('hidden');
+        } else {
+          txt.textContent = state.receiptEnglish || '';
+          tel.classList.add('hidden');
+        }
+      }
+
+      async function selectReceiptLanguage(code) {
+        if (!state.session || state.receiptLoading) return;
+        state.activeReceiptLang = code;
+        state.receiptError = null;
+        if (state.receiptCache[code]) {
+          renderReceiptLangPills();
+          renderReceiptContent();
+          return;
+        }
+
+        state.receiptLoading = true;
+        renderReceiptLangPills();
+        renderReceiptContent();
+
+        try {
+          const data = await apiFetch('/api/receipt-translate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: state.session.session_id,
+              target_language_code: code,
+            }),
+          });
+          state.receiptCache[code] = {
+            text: data.translated_receipt,
+            latency_ms: data.latency_ms,
+            model: data.model,
+          };
+          saveCurrentBossSnapshot();
+        } catch (err) {
+          state.receiptError = {
+            code,
+            message: `Translation failed: ${err.message}. Tap the language pill to retry.`,
+          };
+        } finally {
+          state.receiptLoading = false;
+          renderReceiptLangPills();
+          renderReceiptContent();
+        }
+      }
+
+      async function exportFeedback(openPreview = false, buttonEl = null) {
+        if (!state.session) return;
+        try {
+          const data = await apiFetch('/api/export-feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_id: state.session.session_id }),
+          });
+          const md = data.markdown || '';
+          if (openPreview) {
+            $('feedback-modal-md').textContent = md;
+            $('feedback-modal-meta').textContent = `${data.ab_sample_count || 0} A/B sample(s) recorded`;
+            openModal('feedback-modal');
+            return;
+          }
+          const ok = await copyText(md);
+          if (buttonEl) {
+            const orig = buttonEl.textContent;
+            buttonEl.textContent = ok ? 'Copied ✓' : 'Copy failed';
+            setTimeout(() => { buttonEl.textContent = orig; }, 1800);
+          }
+        } catch (err) {
+          showError(err.message || 'Could not export feedback.');
+        }
+      }
+
+      // ---- Voice-First Live Mic with AnalyserNode Waveform ----
+      function buildMicWaveformBars() {
+        const container = $('mic-waveform');
+        container.textContent = '';
+        const bars = [];
+        for (let i = 0; i < 10; i += 1) {
+          const bar = el('span', { className: 'wave-bar bg-rose-600', style: { height: '4px' } });
+          bars.push(bar);
+          container.appendChild(bar);
+        }
+        return bars;
+      }
+
+      function pickRecorderMime() {
+        const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+        if (typeof MediaRecorder === 'undefined') return '';
+        for (const mime of candidates) {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) return mime;
+        }
+        return '';
+      }
+
+      function extensionForMime(mime) {
+        const m = String(mime || '').toLowerCase();
+        if (m.includes('ogg')) return 'ogg';
+        if (m.includes('mp4')) return 'mp4';
+        if (m.includes('wav')) return 'wav';
+        return 'webm';
+      }
+
+      function cleanupMicStream() {
+        if (state.micRafId) { cancelAnimationFrame(state.micRafId); state.micRafId = null; }
+        if (state.micSource) { try { state.micSource.disconnect(); } catch (_) {} state.micSource = null; }
+        state.micAnalyser = null;
+        if (state.recordTimer) { clearInterval(state.recordTimer); state.recordTimer = null; }
+        if (state.mediaStream) {
+          state.mediaStream.getTracks().forEach((t) => t.stop());
+          state.mediaStream = null;
+        }
+      }
+
+      function setRecordingUI(active) {
+        state.isRecording = active;
+        $('recording-bar').classList.toggle('hidden', !active);
+        const btn = $('mic-btn');
+        if (active) {
+          btn.className = 'h-11 px-3 sm:px-4 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center gap-1.5 shrink-0 shadow-sm transition-colors';
+          $('mic-live-dot').classList.remove('hidden');
+          $('mic-icon').classList.add('hidden');
+          $('mic-btn-label').textContent = 'Stop';
+        } else {
+          btn.className = 'h-11 px-3 sm:px-4 rounded-full bg-ink hover:bg-slate-800 text-white flex items-center gap-1.5 shrink-0 shadow-sm transition-colors disabled:opacity-40 disabled:pointer-events-none';
+          $('mic-live-dot').classList.add('hidden');
+          $('mic-icon').classList.remove('hidden');
+          $('mic-btn-label').textContent = 'Speak';
+        }
+        renderControlsEnabled();
+      }
+
+      async function startRecording() {
+        if (state.isRecording || state.inFlight || !state.session || state.session.status !== 'active') return;
+        showDockHint('');
+        stopActiveAudio();
+        await unlockAudio();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          showDockHint('Voice recording is unavailable in this browser. Type your counter-offer instead.');
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mime = pickRecorderMime();
+          const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          state.mediaStream = stream;
+          state.mediaRecorder = recorder;
+          state.recordChunks = [];
+          state.recordCancelled = false;
+          state.recordStartMs = performance.now();
+
+          const bars = buildMicWaveformBars();
+          const ctx = ensureAudioContext();
+          if (ctx) {
+            state.micSource = ctx.createMediaStreamSource(stream);
+            state.micAnalyser = ctx.createAnalyser();
+            state.micAnalyser.fftSize = 64;
+            state.micAnalyser.smoothingTimeConstant = 0.6;
+            state.micSource.connect(state.micAnalyser);
+            const freq = new Uint8Array(state.micAnalyser.frequencyBinCount);
+            const drawMic = () => {
+              if (!state.isRecording || !state.micAnalyser) return;
+              state.micAnalyser.getByteFrequencyData(freq);
+              for (let i = 0; i < bars.length; i += 1) {
+                const bin = Math.min(freq.length - 1, Math.floor((i * freq.length) / bars.length));
+                bars[i].style.height = `${Math.max(4, Math.min(20, Math.round(4 + (freq[bin] / 255) * 16)))}px`;
+              }
+              state.micRafId = requestAnimationFrame(drawMic);
+            };
+            state.micRafId = requestAnimationFrame(drawMic);
+          }
+
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) state.recordChunks.push(ev.data);
+          };
+          recorder.onstop = () => {
+            const actualMime = recorder.mimeType || mime || 'audio/webm';
+            const chunks = state.recordChunks.slice();
+            const cancelled = state.recordCancelled;
+            state.recordChunks = [];
+            state.mediaRecorder = null;
+            cleanupMicStream();
+            setRecordingUI(false);
+            if (cancelled || chunks.length === 0) return;
+            const blob = new Blob(chunks, { type: actualMime });
+            if (blob.size === 0) {
+              showDockHint('No audio captured. Hold closer to your mic and speak clearly.');
+              return;
+            }
+            submitVoiceTurn(blob, `haggle.${extensionForMime(actualMime)}`);
+          };
+
+          recorder.start(100);
+          setRecordingUI(true);
+          $('rec-timer').textContent = '0:00 / 0:30';
+          state.recordTimer = setInterval(() => {
+            const elapsed = (performance.now() - state.recordStartMs) / 1000;
+            $('rec-timer').textContent = `${fmtRecClock(elapsed)} / 0:30`;
+            if (elapsed >= MAX_RECORD_SECONDS) stopRecordingAndSend();
+          }, 150);
+        } catch (err) {
+          cleanupMicStream();
+          setRecordingUI(false);
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            showDockHint('Mic permission denied — allow access in browser settings or type below.');
+          } else {
+            showDockHint(`Mic unavailable: ${(err && err.message) || 'check device input'}`);
+          }
+        }
+      }
+
+      function stopRecordingAndSend() {
+        if (!state.mediaRecorder || state.mediaRecorder.state === 'inactive') return;
+        state.recordCancelled = false;
+        state.mediaRecorder.stop();
+      }
+
+      function cancelRecording() {
+        state.recordCancelled = true;
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          state.mediaRecorder.stop();
+        } else {
+          cleanupMicStream();
+          setRecordingUI(false);
+        }
+      }
+
+      // ---- Events & Boot ----
+      function bindEvents() {
+        attachAudioUnlockListeners();
+
+        $('audio-state-btn').addEventListener('click', () => unlockAudio());
+        $('error-dismiss-btn').addEventListener('click', () => showError(''));
+        $('new-round-btn').addEventListener('click', () => handleNewRoundClick());
+        $('accept-deal-btn').addEventListener('click', () => handleAcceptDeal());
+        $('view-receipt-btn').addEventListener('click', () => openEndModal());
+
+        $('haggle-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          submitTextTurn($('haggle-input').value);
+        });
+
+        $('mic-btn').addEventListener('click', () => {
+          if (state.isRecording) stopRecordingAndSend();
+          else startRecording();
+        });
+        $('rec-cancel-btn').addEventListener('click', () => cancelRecording());
+
+        $('ab-run-btn').addEventListener('click', () => {
+          const turnId = state.selectedAbTurnId || (state.latestTurn && state.latestTurn.turn_id);
+          const turn = turnId ? findBossTurnById(turnId) : null;
+          if (turn) runAbComparison(turn);
+        });
+
+        $('inspector-export-btn').addEventListener('click', () => exportFeedback(true));
+        $('copy-feedback-btn').addEventListener('click', (ev) => exportFeedback(false, ev.currentTarget));
+
+        $('end-modal-close').addEventListener('click', () => closeModal('end-modal'));
+        $('end-new-round-btn').addEventListener('click', () => {
+          closeModal('end-modal');
+          if (state.selectedBossId) selectBoss(state.selectedBossId, true);
+        });
+        $('end-modal').addEventListener('click', (ev) => {
+          if (ev.target === $('end-modal') || ev.target === $('end-modal-backdrop')) {
+            closeModal('end-modal');
+          }
+        });
+
+        $('feedback-modal-close').addEventListener('click', () => closeModal('feedback-modal'));
+        $('feedback-modal').addEventListener('click', (ev) => {
+          if (ev.target === $('feedback-modal') || ev.target === $('feedback-modal-backdrop')) {
+            closeModal('feedback-modal');
+          }
+        });
+        $('feedback-modal-copy').addEventListener('click', async (ev) => {
+          const btn = ev.currentTarget;
+          const ok = await copyText($('feedback-modal-md').textContent || '');
+          btn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+          setTimeout(() => { btn.textContent = 'Copy Markdown'; }, 1600);
+        });
+
+        // Keyboard: Escape closes modal + Tab focus trap inside open modal
+        document.addEventListener('keydown', (ev) => {
+          if (!state.activeModalId) return;
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            closeModal(state.activeModalId);
+            return;
+          }
+          if (ev.key === 'Tab') {
+            const modal = $(state.activeModalId);
+            const focusable = getFocusableIn(modal);
+            if (focusable.length === 0) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (ev.shiftKey && document.activeElement === first) {
+              ev.preventDefault();
+              last.focus();
+            } else if (!ev.shiftKey && document.activeElement === last) {
+              ev.preventDefault();
+              first.focus();
+            }
+          }
+        });
+      }
+
+      async function boot() {
+        bindEvents();
+        try {
+          const [health, bossesRes] = await Promise.all([
+            apiFetch('/api/health'),
+            apiFetch('/api/bosses'),
+          ]);
+          state.liveReady = Boolean(health.live_ready);
+          if (health.models) state.models = { ...state.models, ...health.models };
+          updateBudget(health.daily_calls_used, health.daily_call_cap);
+          state.bosses = Array.isArray(bossesRes.bosses) ? bossesRes.bosses : [];
+          state.receiptLanguages = Array.isArray(bossesRes.receipt_languages)
+            ? bossesRes.receipt_languages
+            : [];
+          state.selectedBossId = state.bosses[0] ? state.bosses[0].id : null;
+          renderAll();
+          if (state.liveReady && state.selectedBossId) {
+            await selectBoss(state.selectedBossId, true);
+          }
+        } catch (err) {
+          showError(`Could not load BhavTohBata: ${err.message}`);
+          renderAll();
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

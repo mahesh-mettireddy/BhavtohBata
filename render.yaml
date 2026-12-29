@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: bhavtohbata
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: DAILY_LIVE_CALL_CAP
+        value: "200"
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: SARVAM_TTS_MODEL
+        sync: false
+      - key: SARVAM_TTS_SPEAKER
+        sync: false
